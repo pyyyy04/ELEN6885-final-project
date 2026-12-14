@@ -1,0 +1,77 @@
+% Page 7 of the combined report. The protocol and tables use the full text width.
+\appendix
+\setcounter{table}{0}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\theHtable}{supplement.\arabic{table}}
+\pdfbookmark[1]{Supplementary Material}{supplement}
+\begin{center}
+{\large\bfseries Supplementary Material}
+\end{center}
+\setlength{\parskip}{6pt}
+\setlength{\intextsep}{8pt}
+\section{Hyperparameters and evaluation protocol}\label{app:hp}
+\begin{table}[H]
+\centering\small\renewcommand{\arraystretch}{1.07}
+\begin{tabular}{ll}
+\toprule
+\multicolumn{2}{l}{\emph{Environment}}\\
+Green step / yellow / min.\ green / max.\ green & 5\,s / 3\,s / 5\,s / 40\,s\\
+Time between decisions & 5\,s if held, 8\,s if switched\\
+Episode limit and initial step & Initialize for 1\,s, then stop at the first step ending at or after 1{,}800\,s\\
+Demand (vehicles per hour per approach) & 250 / 400 / 475, with successive 600\,s multipliers for NS and EW\\
+Directional multipliers (NS, EW) & $(1.4,0.6)$, $(1,1)$, $(0.6,1.4)$\\
+Turning probability and arm length & 0.2 (0.1 per direction), nominally 300\,m per arm\\
+Count and green time normalization & Divide by 40 vehicles and 40\,s, respectively\\
+\midrule
+\multicolumn{2}{l}{\emph{DQN (all variants)}}\\
+Network & MLP 11--64--64--2, tanh\\
+Optimizer, learning rate, gradient clip & Adam, $10^{-3}$, norm 5\\
+Discount and TD loss & $\gamma=0.95$ per decision, Huber loss with Double DQN targets\\
+Replay size, batch size, warm-up & 20{,}000, 64, and 1{,}000 transitions, respectively\\
+Gradient steps and target updates & 45 steps per eligible episode, target copied every third eligible episode\\
+Exploration schedule & Linear $\epsilon$ decay from 1 to 0.05 over 76 episodes, then constant\\
+Self-iteration, rounds two and three & Linear decay from 0.3 to 0.05 over 80 episodes, then constant\\
+Training episodes & 200 for each main run and $3\times200$ for self-iteration\\
+Asymmetric student loss & MSE to teacher $Q$-values (stop-gradient), no TD term\\
+\midrule
+\multicolumn{2}{l}{\emph{A2C (all variants)}}\\
+Networks & Separate actor and critic MLPs, 11--64--64--2 and 11--64--64--1, tanh\\
+Optimizer, learning rate, gradient clip & Shared Adam, $10^{-3}$, norm 1\\
+Discount, GAE $\lambda$, entropy and value weights & 0.95, 0.95, 0.01, and 0.5, respectively\\
+Updates & One full-batch step per episode, normalized advantages\\
+\midrule
+\multicolumn{2}{l}{\emph{Protocol}}\\
+Training seed indices $s$ & 0--9 (DQN) and 0--4 (A2C)\\
+Training traffic seed & $100{,}000+1{,}000s+e$, where $e$ indexes episodes from zero\\
+Test and checkpoint traffic seeds & 1000--1009 and 2000--2002, respectively\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Additional tables}\label{app:tables}
+\begin{table}[H]
+\caption{Completed trips per episode. DQN entries show mean $\pm$ SD over ten training seeds.}\label{tab:throughput}
+\centering\small\renewcommand{\arraystretch}{1.07}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l ccc cc cc cc}
+\toprule
+& & & & \multicolumn{2}{c}{$p=10\%$} & \multicolumn{2}{c}{$p=30\%$} & \multicolumn{2}{c}{$p=50\%$}\\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Demand & Fixed & Max-P. & DQN-full & CV-only & Asym. & CV-only & Asym. & CV-only & Asym.\\
+\midrule
+\inputrows table_thr.tex
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\caption{Scheduled vehicles still awaiting entry at episode end. The mean numbers scheduled per episode were 499.4, 800.6, and 948.4 under low, medium, and high demand, respectively. Values are rounded to one decimal place.}\label{tab:entry}
+\centering\small\renewcommand{\arraystretch}{1.07}\setlength{\tabcolsep}{4pt}
+\begin{tabular}{l ccc cc cc cc}
+\toprule
+& & & & \multicolumn{2}{c}{$p=10\%$} & \multicolumn{2}{c}{$p=30\%$} & \multicolumn{2}{c}{$p=50\%$}\\
+\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(lr){9-10}
+Demand & Fixed & Max-P. & DQN-full & CV-only & Asym. & CV-only & Asym. & CV-only & Asym.\\
+\midrule
+\inputrows table_notins.tex
+\bottomrule
+\end{tabular}
+\end{table}
