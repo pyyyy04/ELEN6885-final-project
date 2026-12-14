@@ -1,46 +1,102 @@
-# Traffic signal control with partially observable connected-vehicle (CV) data
+# Traffic signal control with connected vehicles
 
-Small-scale study (ELEN E6885 final project) of how RL signal control degrades when only a fraction of
-vehicles are connected, and whether *asymmetric training* (privileged full observation at training time,
-CV-only at execution) recovers some of the loss. Inspired by CVLight (Transp. Res. C, 2022); this is an
-independent re-implementation of the idea at small scale, **not** a reproduction of that paper.
+This folder contains the SUMO environment, controllers, training scripts, saved results and report analysis for ELEN E6885. The simulation and training code and the underlying run data come from the team's [original project repository](https://github.com/ZhenjieZhu/ELEN6885-final-project/tree/main/cvtsc-signal-control). This release adds reproducible table checks, full-precision significance tests, paired comparisons and a revised learning-curve plot.
 
-## Setup
-- Simulator: SUMO (libsumo), single 4-approach intersection, 1 lane/approach, 300 m arms, 2 phases, yellow 3 s,
-  min green 5 s, max green 40 s, decision every 5 s, 1800 s episodes, time-varying demand (NS-heavy -> balanced -> EW-heavy).
-- Demand levels (veh/h/approach, mean): low 250, med 400, high 475. CV marking: each vehicle is a CV w.p. p (10/30/50 %).
-- Controllers: fixed-time, queue-based Max-Pressure (full / CV-only), DQN (full obs, CV-only, CV + asymmetric teacher),
-  A2C (full / CV-only / CV + asymmetric critic) as an algorithm ablation (medium demand only),
-  and a supplementary self-iterated asymmetric DQN (`dqn_iter`: 3 rounds, student re-initialised each round).
-- Reward is always computed from all vehicles. Metrics: avg waiting time, avg queue, avg travel time, throughput.
-- Each run: train 200 episodes (fresh random demand seed per episode), evaluate greedy policy on 10 fixed test seeds
-  shared by all methods; repeated over 10 (DQN) / 5 (A2C) independent training seeds.
+Run commands from `cvtsc-signal-control/`. Use Python 3.12 for the pinned simulation and analysis environment. The offline checks also work with Python 3.10 and 3.11. The shell commands use Bash.
 
-## Reproduce
+## Verify every table and statistical comparison
+
+The three checks below run offline with the Python standard library. They read the bundled archive and CSV files. The last two refresh the summary and test CSVs.
+
 ```bash
-python -m venv .venv && source .venv/bin/activate     # Python 3.10-3.12
-pip install -r requirements.txt
-bash run_all.sh        # runs all 320 jobs in parallel (resumable), then aggregate.py -> all_runs.csv, summary.csv
-python make_figs.py    # figures and LaTeX tables in figs/, asym-vs-CV Welch tests
-python test_iter.py    # self-iteration Welch tests -> figs/iter_tests.csv
-python extra_stats.py  # Holm-corrected p-values (figs/holm_tests.csv), vehicles never inserted (figs/table_notins.tex)
+python3 verify_records.py
+python3 verify_tables.py
+python3 verify_tests.py
 ```
-Single run: `python run_experiment.py --method dqn_asym --pen 0.3 --demand med --seed 0 --episodes 200`
 
-`results/` already contains every finished run (one JSON each), so `aggregate.py`, `make_figs.py` and
-`test_iter.py` can be run directly without re-training. Runtime: about 35 s per DQN run, about 2 min per `dqn_iter` run
-(Apple M4 Pro / cloud CPU, no GPU needed).
+- `run_records.zip` contains 320 JSON files under `results/` and 60 separate exploratory runs under `results_oversat550/`. Both directories retain the original filenames. The exploratory runs used 550 vehicles/hour per approach. The main high-demand setting used 475.
+- `verify_records.py` recomputes six run averages from each set of ten test episodes, checks all 320 rows of `all_runs.csv` and all 600 plotted checkpoints in `curves.csv`, and prints the A2C and exploratory results discussed in Section 5. Use `python3 verify_records.py --export rebuilt` to generate both input CSVs in a new directory from the archive alone.
+- `all_runs.csv` holds 320 runs across 49 settings. The study includes 210 main DQN runs, 35 A2C runs, 15 baseline evaluations and 60 supplementary self-iteration runs. Each row averages ten test traffic seeds (1000–1009).
+- `verify_tables.py` checks the run counts and seed IDs, prints Tables 1, 2, 3, S1 and S2, and writes 343 summaries to `table_results.csv`. Waiting and travel times exclude pre-entry delay. Vehicles awaiting entry equal scheduled vehicles minus those that entered the network. Throughput counts completed trips.
+- `verify_tests.py` writes 42 comparisons to `test_results.csv`. Each difference in seconds is the method mean minus the reference mean. The primary test is a two-sided Welch test. The sensitivity analysis pairs methods by training seed. Each analysis applies Holm correction separately to the two families using unrounded P-values.
 
-## Layout
-- `simenv.py` environment (SUMO), `baselines.py` fixed-time and Max-Pressure, `agents.py` DQN / A2C,
-  `run_experiment.py` one run, `make_jobs.py` the job list, `aggregate.py` / `make_figs.py` / `test_iter.py` analysis.
-- `results/` per-run JSON, `all_runs.csv` one row per run, `summary.csv` means, `figs/` figures, tables, test outputs.
-- `results_oversat550/`: earlier high-demand runs at 550 veh/h. That level was oversaturated (about 11% of vehicles could not
-  enter), which produced a spurious asymmetric-training advantage in waiting time. They are kept as evidence only and are not
-  used in the report. The final high demand is 475 veh/h.
+| Family | Tests | Minimum adjusted P, Welch | Minimum adjusted P, paired |
+| --- | ---: | ---: | ---: |
+| Asymmetric DQN vs. CV-only DQN | 18 | 0.423410 | 0.243985 |
+| Self-iteration vs. both DQN comparators | 24 | 0.937754 | 0.552848 |
 
-## Notes
-- Fixed-time baseline: 30 s alternating phases. An earlier version had a bug (never switched back), fixed before the final runs.
-- Significance tests are Welch t-tests, uncorrected for multiple comparisons.
-- Single intersection only. This is not a reproduction of CVLight; numbers are not comparable with that paper.
-- Third-party: SUMO (EPL-2.0), PyTorch, NumPy, pandas, SciPy, Matplotlib.
+The original analysis rounded two raw P-values to 0.024 before correction, giving 0.432. Using full precision gives 0.423410. The inference is unchanged.
+
+## Regenerate figures and LaTeX tables
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install pandas==3.1.2 matplotlib==3.11.2 reportlab==4.4.9
+python make_figs.py
+```
+
+This rebuilds both PDF figures, the table bodies and `summary_by_method.csv` in `figs/`. It also refreshes `test_results.csv`. To keep the supplied Figure 1 PDF, run `python make_figs.py --keep-figure-1` instead. That option only requires pandas and ReportLab.
+
+| Report item | Generated file in `figs/` |
+| --- | --- |
+| Figure 1 · Performance by penetration rate | `fig_wait_vs_pen.pdf` |
+| Figure 2 · Learning curves | `fig_curves.pdf` |
+| Table 1 · Waiting time | `table_main.tex` |
+| Table 2 · Travel time | `table_travel.tex` |
+| Table 3 · High-demand entry and completion counts | `table_high.tex` |
+| Table S1 · Completed trips | `table_thr.tex` |
+| Table S2 · Vehicles awaiting entry | `table_notins.tex` |
+
+`curves.csv` contains 60 training trajectories evaluated every 20 episodes on separate seeds (2000–2002). The plotted bands show one sample standard deviation on each side of the mean across ten training seeds. To regenerate only Figure 2, run `python plot_curves.py`. This standalone command writes `fig_curves.pdf` in the current directory.
+
+For an optional SciPy cross-check, install SciPy and run `python test_iter.py` followed by `python extra_stats.py`. This recomputes the supplementary Welch tests and the Holm results in `figs/holm_tests.csv`. The paired results remain in `test_results.csv`.
+
+## Matched failure cases
+
+Run `python3 case_analysis.py` to regenerate [case_analysis.csv](case_analysis.csv). Each row covers a high-demand traffic seed. A reversal means that a fully observed DQN has shorter waiting time, longer travel time and fewer completions than Max-Pressure on the same seed. Seed 1004 is the only high-demand scenario where all ten trained policies show this combination. The policies and reference baseline recur across comparisons.
+
+## Train the controllers or reanalyze individual JSON records
+
+The network is supplied in `net/one.net.xml`. The environment in `simenv.py` advances by five seconds when a phase holds and eight seconds when a switch adds yellow. Demand is 250, 400 or 475 vehicles/hour per approach. `agents.py` defines the learned controllers and `baselines.py` defines fixed-time and Max-Pressure control.
+
+Use a separate working copy to preserve the supplied CSVs. Activate the virtual environment above and install all dependencies with `python -m pip install -r requirements.txt`. To run all 320 jobs with four workers, start with an empty `results/` directory. Existing JSON files are validated before they are skipped. Move any existing results directory outside your working copy before a from-scratch run. The launcher stops on worker failure, and aggregation validates the full 320-run design before replacing the CSV files.
+
+```bash
+bash run_all.sh 4
+python verify_tables.py
+python make_figs.py --results results
+```
+
+`run_all.sh` calls `make_jobs.py`, `run_experiment.py` and `aggregate.py`. Training may yield small numerical differences across simulator and library versions.
+
+To rerun the original aggregation workflow without training, use a fresh working copy and the following commands. The first command unpacks the archive, preserving the two groups. Aggregation reads only `results/` and overwrites `all_runs.csv`. The `--results` option refreshes `curves.csv` using the same records.
+
+```bash
+python -m zipfile -e run_records.zip .
+python aggregate.py
+python make_figs.py --results results
+python verify_records.py
+python verify_tables.py
+```
+
+For the exploratory 550 setting, use the saved records in `results_oversat550/`. In those records `high` refers to the earlier demand profile. Keep this group separate when reproducing the main analysis.
+
+## Independent training diagnostics
+
+The main archive records greedy evaluations and training returns at checkpoints. It does not contain per-episode losses or policy entropies. For that reason we ran a separate diagnostic experiment with SUMO 1.29.0 and Python 3.12 on Apple silicon. The package versions in [requirements.txt](requirements.txt) describe the replication environment. The original training environment was not fully pinned.
+
+- All runs use medium demand, 10% CVs and 200 episodes. Both DQN variants use learning rates 0.0005, 0.001 and 0.002 and training seeds 0, 1 and 2. CV-only A2C uses 0.001 and the same seeds. All 21 runs use the original traffic schedules and held-out seeds.
+- [diagnostic_traces.csv](diagnostic_traces.csv) records 4,200 episode returns, losses and entropies, with checkpoint waits at episode 1 and every 20 episodes. DQN losses are blank during replay warm-up. The DQN loss averages the 45 minibatch objectives per update. The asymmetric objective includes both teacher TD and student regression terms. A2C records its full-batch objective. Compare trends within each method because the loss definitions differ.
+- DQN behavior entropy uses the two action probabilities 1 − ε/2 and ε/2. It follows the prescribed exploration schedule. A2C reports the mean categorical entropy of the actor over visited states. Neither curve alone demonstrates convergence.
+- [diagnostic_tests.csv](diagnostic_tests.csv) records 210 greedy test episodes. The summary averages ten test seeds within each run, then reports the mean and sample SD over the three training seeds. These checks explore sensitivity. No learning rate was selected using test scores.
+
+```bash
+python diagnostics.py
+python plot_diagnostics.py
+# Optional new training, written into a separate, previously nonexistent directory
+python diagnostics.py --train --workers 3 --folder new_diagnostics
+python plot_diagnostics.py --folder new_diagnostics
+```
+
+A from-scratch run can differ from the original even with matching seeds. In a spot check, the high-demand Max-Pressure and medium-demand fixed-time controllers reproduced every test value. The medium-demand asymmetric DQN at 10% penetration, seed 0 and learning rate 0.001 averaged 13.96 seconds of waiting in the fresh run and 15.04 in the archive. To recover the reported numbers exactly, use the archived observations. The replication data are kept out of the main tests.

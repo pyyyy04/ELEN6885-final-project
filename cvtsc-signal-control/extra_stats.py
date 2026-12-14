@@ -16,8 +16,8 @@ def holm(p):
     return adj
 
 
-a = pd.read_csv("figs/asym_vs_cv_tests.csv"); a["family"] = "asym_vs_cv"; a["p_holm"] = holm(a.p)
-it = pd.read_csv("figs/iter_tests.csv"); it["family"] = "iter"; it["p_holm"] = holm(it.p)
+a = pd.read_csv("figs/asym_vs_cv_tests.csv", float_precision="round_trip"); a["family"] = "asym_vs_cv"; a["p_holm"] = holm(a.p)
+it = pd.read_csv("figs/iter_tests.csv", float_precision="round_trip"); it["family"] = "iter"; it["p_holm"] = holm(it.p)
 out = pd.concat([a, it], ignore_index=True)
 out.to_csv("figs/holm_tests.csv", index=False)
 print("min Holm-adjusted p:", out.groupby("family").p_holm.min().round(3).to_dict())
@@ -28,7 +28,7 @@ L = []
 for dm in ["low", "med", "high"]:
     x = d[d.demand == dm]; g = lambda m, p=None: x[(x.method == m) & ((x.pen == p) if p else True)].notins
     ms = lambda s: f"{s.mean():.1f}\\,$\\pm$\\,{s.std():.1f}" if len(s) > 1 else f"{s.mean():.1f}"
-    cells = [rows[dm], f"{x.generated.mean():.0f}", ms(g("fixed")), ms(g("mp")), ms(g("dqn_full"))]
+    cells = [rows[dm], ms(g("fixed")), ms(g("mp")), ms(g("dqn_full"))]
     for p in [0.1, 0.3, 0.5]:
         cells += [ms(g("dqn_cv", p)), ms(g("dqn_asym", p))]
     L.append(" & ".join(cells) + " \\\\")

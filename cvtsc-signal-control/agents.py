@@ -45,6 +45,7 @@ class A2C:
         self.opt.zero_grad(); loss.backward()
         nn.utils.clip_grad_norm_(list(self.pi.parameters()) + list(self.v.parameters()), 1.0)
         self.opt.step(); self.buf = []
+        return loss.item(), ent.item()
 
 
 class DQN:
@@ -94,6 +95,7 @@ class DQN:
     def update(self, n=45):
         if len(self.mem) < 1000:
             return
+        losses = []
         for _ in range(n):
             b = random.sample(self.mem, 64)
             o, f, a, r, o2, f2, d = [torch.as_tensor(np.array(x), dtype=torch.float32) for x in zip(*b)]
@@ -109,8 +111,10 @@ class DQN:
                 loss = F.smooth_l1_loss(qv, tgt)
             self.opt.zero_grad(); loss.backward()
             nn.utils.clip_grad_norm_(self.opt.param_groups[0]["params"], 5.0); self.opt.step()
+            losses.append(loss.item())
         self.steps += 1
         if self.steps % 3 == 0:
             self.qt.load_state_dict(self.q.state_dict())
             if self.mode == "asym":
                 self.Tt.load_state_dict(self.T.state_dict())
+        return sum(losses) / len(losses)
