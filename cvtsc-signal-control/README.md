@@ -67,9 +67,9 @@ Run `python3 case_analysis.py` to regenerate [case_analysis.csv](case_analysis.c
 
 **SUMO setup.** The network in `net/one.net.xml` has one lane per approach. The environment in `simenv.py` advances by five seconds when a phase holds and eight seconds when a switch adds yellow. Demand is 250, 400 or 475 vehicles/hour per approach. For a given demand level and seed, scheduled arrivals and turns stay fixed across methods and penetration rates. The controller can still affect when vehicles enter a congested lane.
 
-**Baselines.** Fixed-time control alternates 30-second green phases. Our single-intersection Max-Pressure baseline selects the axis with more vehicles on its two incoming lanes, including moving vehicles, and breaks ties in favor of north–south traffic. See `baselines.py` for both rules and `agents.py` for the learned controllers.
+**Baselines.** Fixed-time control alternates 30-second green phases. Max-Pressure adds the two normalized lane counts on each axis, including moving vehicles. It selects north–south if the two float32 sums are equal. Equal integer counts can produce slightly different sums after normalization. See `baselines.py` for both rules and `agents.py` for the learned controllers.
 
-Use a separate working copy to preserve the supplied CSVs. Activate the virtual environment above and install all dependencies with `python -m pip install -r requirements.txt`. To run all 320 jobs with four workers, start with an empty `results/` directory. Existing JSON files are validated before they are skipped. Move any existing results directory outside your working copy before a from-scratch run. The launcher stops on worker failure, and aggregation validates the full 320-run design before replacing the CSV files.
+Activate the Python 3.12 environment above and install the full dependencies with `python -m pip install -r requirements.txt`. The launcher validates existing JSON files and skips completed jobs. A GitHub checkout already includes all 320 results. To train from scratch, work in a separate copy and move its existing `results/` directory outside that copy first. Keep `run_records.zip` and the original CSVs for comparison. The launcher stops on worker failure and verifies the full design before replacing the CSVs.
 
 ```bash
 bash run_all.sh 4
@@ -86,7 +86,7 @@ python run_experiment.py --method dqn_asym --pen 0.3 --demand med --seed 0 --epi
 python run_experiment.py --method mp_cv --pen 0.3 --demand med --seed 0 --out paired
 ```
 
-Compare `per_test_seed` in the two JSON files. Rows correspond to the same traffic seeds (1000–1009) in order. This example uses one DQN training seed. The report averages over ten.
+The runner checks the method, demand, penetration, seed and episode count before starting SUMO. Use `python run_experiment.py --help` for the supported values. Compare `per_test_seed` in the two JSON files. Rows correspond to the same traffic seeds (1000–1009) in order. This example uses one DQN training seed. The report averages over ten.
 
 To rerun the original aggregation workflow without training, use a fresh working copy and the following commands. The first command unpacks the archive, preserving the two groups. Aggregation reads only `results/` and overwrites `all_runs.csv`. The `--results` option refreshes `curves.csv` using the same records.
 
@@ -100,9 +100,22 @@ python verify_tables.py
 
 For the exploratory 550 setting, use the saved records in `results_oversat550/`. In those records `high` refers to the earlier demand profile. Keep this group separate when reproducing the main analysis.
 
+## Check the controller behavior
+
+These checks require the full simulation environment. They read `run_records.zip` and leave the archived runs, result tables and original 30-second fixed-time baseline unchanged.
+
+```bash
+export SUMO_HOME=$(python -c 'import sumo; print(sumo.SUMO_HOME)')
+python check_pressure.py
+python check_a2c_policy.py --retrain
+```
+
+- **Max-Pressure (Section 6).** Compare the published rule with integer counts under three demand levels, four observation settings and ten traffic seeds. The original rule matched all six archived metrics in all 120 episodes. In 145 of 8,070 ties by vehicle count where both actions were allowed, the original rule chose east–west. With exact integer comparisons, 45 episodes changed on at least one measure. At high demand with all vehicles observed, mean travel time changed from 118.7 to 120.5 seconds and throughput from 865.2 to 861.2 trips.
+- **CV-only A2C (Appendix C).** At medium demand and 10% penetration, all 50 archived tests matched alternating five-second greens on all six outcomes. Omit `--retrain` to perform just this comparison. The flag also trains one policy for 200 episodes with seed 0 and logs its requests before the timing constraints apply. In the reference environment this policy requested a switch at 2,250 of 2,250 free decisions. We excluded the ten initial forced holds. The archive has no historical action logs, so only the new policy supports a direct statement about decisions.
+
 ## Rebuild the report and interactive results
 
-After regenerating the figures and tables, run these commands from `cvtsc-signal-control/`. The first command refreshes the data for the Results and Training views. The second builds the [seven-page report](../paper_source/main_inl.pdf) with Tectonic. The first build may need internet access for TeX packages.
+After regenerating the figures and tables, run these commands from `cvtsc-signal-control/`. The first command refreshes the data for the Results and Training views. The second builds the [eight-page report](../paper_source/main_inl.pdf) with Tectonic. The first build may need internet access for TeX packages.
 
 ```bash
 python3 ../docs/export_results.py
@@ -112,6 +125,8 @@ bash ../build_report.sh
 The [viewer guide](../docs/README.md) covers local playback, regenerating the 33 SUMO replays and rebuilding the animated preview. The replays illustrate one matched traffic scenario. The report and results charts summarize archived runs.
 
 ## Independent training diagnostics
+
+Figure S1 shows the nine runs at learning rate 0.001. Table S3 gives the full DQN sweep. Run `python diagnostics.py` to print its means and sample standard deviations.
 
 The main archive records greedy evaluations and training returns at checkpoints. It does not contain per-episode losses or policy entropies. For that reason we ran a separate diagnostic experiment with SUMO 1.29.0 and Python 3.12 on Apple silicon. The package versions in [requirements.txt](requirements.txt) describe the replication environment. The original training environment was not fully pinned.
 
