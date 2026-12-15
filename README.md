@@ -4,7 +4,7 @@
 Nuo Shi · Zhenjie Zhu · Pengyu Lai<br>
 Columbia University · ELEN E6885 Introduction to Reinforcement Learning · Fall 2026
 
-[**Project report**](paper_source/main_inl.pdf) · [Reproduction guide](cvtsc-signal-control/README.md) · [LaTeX source](paper_source/) · [Replay data](docs/README.md)
+[**Project report**](paper_source/main_inl.pdf) · [Reproduction guide](cvtsc-signal-control/README.md) · [DQN retraining check](cvtsc-signal-control/README.md#check-dqn-retraining) · [LaTeX source](paper_source/) · [Replay data](docs/README.md)
 
 [![Open Signal Lab. At high demand, Max-Pressure on the left and Full DQN on the right control the same simulated intersection.](docs/preview.gif)](https://pyyyy04.github.io/ELEN6885-final-project/#replay)
 
