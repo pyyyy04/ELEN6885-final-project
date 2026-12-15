@@ -26,7 +26,7 @@ Interactive visualization by Pengyu Lai with [OpenAI Codex](https://github.com/c
 
 We trained a signal controller at a four-way intersection using only connected vehicles as its traffic input. We also tested whether a teacher that could see every vehicle could help a student with limited visibility. The student (Asymmetric DQN) and CV-only DQN both observe only connected vehicles at deployment.
 
-[![Mean wait falls as CV share rises at all three demand levels. Full DQN has shorter mean trips than Max-Pressure at low and medium demand and longer trips at high demand. Open the interactive results.](docs/demand.svg)](https://pyyyy04.github.io/ELEN6885-final-project/#results)
+[![Mean wait falls as CV share increases. Relative to Max-Pressure, Full DQN travel time falls by 2.1% at low demand and 12.4% at medium demand, then rises by 10.8% at high demand. Open the interactive results.](https://pyyyy04.github.io/ELEN6885-final-project/demand.svg)](https://pyyyy04.github.io/ELEN6885-final-project/#results)
 
 - **Visibility mattered.** At medium demand, mean wait for CV-only DQN fell from **16.1 s** at 10% CVs to **10.4 s** at 50%. Full DQN averaged **10.0 s**.
 - **The teacher gave no consistent advantage.** None of the 18 primary comparisons between Asymmetric DQN and CV-only DQN remained significant after Holm correction.
@@ -108,7 +108,7 @@ The full study compares Double DQN, actor–critic variants, fixed-time control 
 
 ## Independent checks
 
-The [scenario analysis](cvtsc-signal-control/case_analysis.csv) compares each DQN policy with Max-Pressure on matched demand. At high demand, the DQN had shorter waits, longer trips and fewer completions in 67 of 100 model–scenario pairs. The same ten policies are reused across scenarios, so these counts are descriptive.
+The [scenario analysis](cvtsc-signal-control/case_analysis.csv) compares each of the ten Full DQN policies with Max-Pressure on matched demand. At high demand, the DQN had shorter waits, longer trips and fewer completions in 67 of 100 model–scenario pairs. The same ten policies are reused across scenarios, so these counts are descriptive.
 
 The [training diagnostics](cvtsc-signal-control/figs/training_diagnostics.pdf) show episode returns, objective values and action entropy from a separate set of 21 runs. This check uses three training seeds at medium demand and 10% CV penetration. The original 320 runs and all 42 comparisons remain unchanged. See the [reproduction guide](cvtsc-signal-control/README.md) for the learning-rate grid, test data and known variation on retraining.
 
