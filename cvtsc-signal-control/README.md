@@ -79,6 +79,15 @@ python make_figs.py --results results
 
 `run_all.sh` calls `make_jobs.py`, `run_experiment.py` and `aggregate.py`. Training may yield small numerical differences across simulator and library versions.
 
+**Run one matched comparison.** At medium demand and 30% CV penetration, both controllers observe only connected vehicles during evaluation. The first command trains an asymmetric DQN for 200 episodes. The second evaluates Max-Pressure without training. Use a fresh `paired/` directory to keep these runs separate from the full study.
+
+```bash
+python run_experiment.py --method dqn_asym --pen 0.3 --demand med --seed 0 --episodes 200 --out paired
+python run_experiment.py --method mp_cv --pen 0.3 --demand med --seed 0 --out paired
+```
+
+Compare `per_test_seed` in the two JSON files. Rows correspond to the same traffic seeds (1000–1009) in order. This example uses one DQN training seed. The report averages over ten.
+
 To rerun the original aggregation workflow without training, use a fresh working copy and the following commands. The first command unpacks the archive, preserving the two groups. Aggregation reads only `results/` and overwrites `all_runs.csv`. The `--results` option refreshes `curves.csv` using the same records.
 
 ```bash
