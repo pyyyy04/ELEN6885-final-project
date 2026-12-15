@@ -1,69 +1,75 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="382" viewBox="0 0 1000 382" role="img" aria-labelledby="title desc">
-<title id="title">Waiting time by connected-vehicle share and travel time by demand</title>
-<desc id="desc">Mean wait for CV-only DQN falls as the share of connected vehicles rises. Full DQN has shorter mean travel times than Max-Pressure at low and medium demand, and longer times at high demand. The tables below the chart include the data.</desc>
-<rect width="1000" height="382" rx="15" fill="#101923"/>
-<path d="M497 27V355" stroke="#344253"/>
-<g font-family="Arial, Helvetica, sans-serif">
-<text x="30" y="42" text-anchor="start" fill="#f1f6fd" font-size="25" font-weight="700">Mean wait by CV share</text>
-<text x="30" y="72" text-anchor="start" fill="#b6c5d6" font-size="18" font-weight="400">CV-only DQN · seconds per vehicle</text>
-<text x="526" y="42" text-anchor="start" fill="#f1f6fd" font-size="25" font-weight="700">Mean travel time by demand</text>
-<text x="526" y="72" text-anchor="start" fill="#b6c5d6" font-size="18" font-weight="400">Seconds per vehicle</text>
-<path d="M60 316.0L380 316.0" stroke="#627587" stroke-width="1"/>
-<text x="46" y="322.0" text-anchor="end" fill="#b6c5d6" font-size="16" font-weight="400">0</text>
-<path d="M60 265.6L380 265.6" stroke="#2b3c4e" stroke-width="1"/>
-<text x="46" y="271.6" text-anchor="end" fill="#b6c5d6" font-size="16" font-weight="400">6</text>
-<path d="M60 215.2L380 215.2" stroke="#2b3c4e" stroke-width="1"/>
-<text x="46" y="221.2" text-anchor="end" fill="#b6c5d6" font-size="16" font-weight="400">12</text>
-<path d="M60 164.8L380 164.8" stroke="#2b3c4e" stroke-width="1"/>
-<text x="46" y="170.8" text-anchor="end" fill="#b6c5d6" font-size="16" font-weight="400">18</text>
-<path d="M60 114.4L380 114.4" stroke="#2b3c4e" stroke-width="1"/>
-<text x="46" y="120.4" text-anchor="end" fill="#b6c5d6" font-size="16" font-weight="400">24</text>
-<text x="83" y="350" text-anchor="middle" fill="#f1f6fd" font-size="18" font-weight="700">10%</text>
-<text x="219" y="350" text-anchor="middle" fill="#f1f6fd" font-size="18" font-weight="700">30%</text>
-<text x="355" y="350" text-anchor="middle" fill="#f1f6fd" font-size="18" font-weight="700">50%</text>
-<polyline points="83,269.15 219,278.65 355,281.18" fill="none" stroke="#79c6fb" stroke-width="3.5" stroke-linejoin="round"/>
-<circle cx="83" cy="269.15" r="5.7" fill="#79c6fb" stroke="#101923" stroke-width="2"/>
-<text x="83" y="256.15" text-anchor="middle" fill="#f1f6fd" font-size="18" font-weight="700">5.6</text>
-<circle cx="219" cy="278.65" r="5.7" fill="#79c6fb" stroke="#101923" stroke-width="2"/>
-<text x="219" y="265.65" text-anchor="middle" fill="#f1f6fd" font-size="18" font-weight="700">4.4</text>
-<circle cx="355" cy="281.18" r="5.7" fill="#79c6fb" stroke="#101923" stroke-width="2"/>
-<text x="355" y="268.18" text-anchor="middle" fill="#f1f6fd" font-size="18" font-weight="700">4.1</text>
-<text x="385" y="287.18" text-anchor="start" fill="#79c6fb" font-size="18" font-weight="700">Low</text>
-<polyline points="83,180.98 219,216.34 355,228.26" fill="none" stroke="#ffcc7d" stroke-width="3.5" stroke-linejoin="round"/>
-<circle cx="83" cy="180.98" r="5.7" fill="#ffcc7d" stroke="#101923" stroke-width="2"/>
-<text x="83" y="167.98" text-anchor="middle" fill="#f1f6fd" font-size="18" font-weight="700">16.1</text>
-<circle cx="219" cy="216.34" r="5.7" fill="#ffcc7d" stroke="#101923" stroke-width="2"/>
-<text x="219" y="203.34" text-anchor="middle" fill="#f1f6fd" font-size="18" font-weight="700">11.9</text>
-<circle cx="355" cy="228.26" r="5.7" fill="#ffcc7d" stroke="#101923" stroke-width="2"/>
-<text x="355" y="215.26" text-anchor="middle" fill="#f1f6fd" font-size="18" font-weight="700">10.4</text>
-<text x="385" y="234.26" text-anchor="start" fill="#ffcc7d" font-size="18" font-weight="700">Medium</text>
-<polyline points="83,131.59 219,145.27 355,153.43" fill="none" stroke="#ff938b" stroke-width="3.5" stroke-linejoin="round"/>
-<circle cx="83" cy="131.59" r="5.7" fill="#ff938b" stroke="#101923" stroke-width="2"/>
-<text x="83" y="118.59" text-anchor="middle" fill="#f1f6fd" font-size="18" font-weight="700">22.0</text>
-<circle cx="219" cy="145.27" r="5.7" fill="#ff938b" stroke="#101923" stroke-width="2"/>
-<text x="219" y="132.27" text-anchor="middle" fill="#f1f6fd" font-size="18" font-weight="700">20.3</text>
-<circle cx="355" cy="153.43" r="5.7" fill="#ff938b" stroke="#101923" stroke-width="2"/>
-<text x="355" y="140.43" text-anchor="middle" fill="#f1f6fd" font-size="18" font-weight="700">19.4</text>
-<text x="385" y="159.43" text-anchor="start" fill="#ff938b" font-size="18" font-weight="700">High</text>
-<rect x="526" y="96" width="15" height="15" rx="3" fill="#52e1c4"/>
-<text x="550" y="110" text-anchor="start" fill="#f1f6fd" font-size="18" font-weight="400">Max-Pressure</text>
-<rect x="736" y="96" width="15" height="15" rx="3" fill="#b0a5ff"/>
-<text x="760" y="110" text-anchor="start" fill="#f1f6fd" font-size="18" font-weight="400">Full DQN</text>
-<text x="526" y="171" text-anchor="start" fill="#f1f6fd" font-size="18" font-weight="700">Low</text>
-<rect x="615" y="142" width="120.72" height="16" rx="3" fill="#52e1c4"/>
-<text x="744.72" y="156" text-anchor="start" fill="#f1f6fd" font-size="18" font-weight="700">56.7</text>
-<rect x="615" y="168" width="118.21" height="16" rx="3" fill="#b0a5ff"/>
-<text x="742.21" y="182" text-anchor="start" fill="#f1f6fd" font-size="18" font-weight="700">55.5</text>
-<text x="526" y="249" text-anchor="start" fill="#f1f6fd" font-size="18" font-weight="700">Medium</text>
-<rect x="615" y="220" width="171.33" height="16" rx="3" fill="#52e1c4"/>
-<text x="795.33" y="234" text-anchor="start" fill="#f1f6fd" font-size="18" font-weight="700">80.4</text>
-<rect x="615" y="246" width="150.06" height="16" rx="3" fill="#b0a5ff"/>
-<text x="774.06" y="260" text-anchor="start" fill="#f1f6fd" font-size="18" font-weight="700">70.5</text>
-<text x="526" y="327" text-anchor="start" fill="#f1f6fd" font-size="18" font-weight="700">High</text>
-<rect x="615" y="298" width="252.83" height="16" rx="3" fill="#52e1c4"/>
-<text x="876.83" y="312" text-anchor="start" fill="#f1f6fd" font-size="18" font-weight="700">118.7</text>
-<rect x="615" y="324" width="280.14" height="16" rx="3" fill="#b0a5ff"/>
-<text x="904.14" y="338" text-anchor="start" fill="#f1f6fd" font-size="18" font-weight="700">131.5</text>
-<path d="M614 132L614 350" stroke="#627587" stroke-width="1"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1110" height="572" viewBox="0 0 1110 572" role="img" aria-labelledby="title desc">
+<title id="title">Mean waiting and travel times by traffic demand</title>
+<desc id="desc">Each row compares the same demand level. CV-only DQN waiting time falls as the connected share rises. Full DQN travel time is 2.1% lower than Max-Pressure at low demand and 12.4% lower at medium demand, but 10.8% higher at high demand. The tables below give the means.</desc>
+<g font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif" style="font-variant-numeric:tabular-nums">
+<rect x="0.75" y="0.75" width="1108.5" height="570.5" rx="18" fill="#fff" stroke="#dae3ee" />
+<path d="M26 139L1084 139" fill="none" stroke="#dae3ee" stroke-width="1"/>
+<path d="M26 258L1084 258" fill="none" stroke="#dae3ee" stroke-width="1"/>
+<path d="M26 377L1084 377" fill="none" stroke="#dae3ee" stroke-width="1"/>
+<path d="M26 496L1084 496" fill="none" stroke="#dae3ee" stroke-width="1"/>
+<path d="M185 31L185 476" fill="none" stroke="#dae3ee" stroke-width="1"/>
+<path d="M571 31L571 476" fill="none" stroke="#dae3ee" stroke-width="1"/>
+<text x="28" y="53" font-size="26" fill="#112540" font-weight="700" text-anchor="start" letter-spacing="-0.6">Demand</text>
+<text x="28" y="86" font-size="19" fill="#50647b" font-weight="400" text-anchor="start" letter-spacing="0">Vehicles / h</text>
+<text x="28" y="111" font-size="19" fill="#50647b" font-weight="400" text-anchor="start" letter-spacing="0">per approach</text>
+<text x="216" y="53" font-size="27" fill="#112540" font-weight="700" text-anchor="start" letter-spacing="-0.5">Mean wait (s)</text>
+<text x="216" y="84" font-size="19" fill="#50647b" font-weight="400" text-anchor="start" letter-spacing="0">CV-only DQN by CV share</text>
+<text x="267" y="121" font-size="20" fill="#50647b" font-weight="600" text-anchor="middle" letter-spacing="0">10%</text>
+<text x="379" y="121" font-size="20" fill="#50647b" font-weight="600" text-anchor="middle" letter-spacing="0">30%</text>
+<text x="491" y="121" font-size="20" fill="#50647b" font-weight="600" text-anchor="middle" letter-spacing="0">50%</text>
+<text x="604" y="53" font-size="27" fill="#112540" font-weight="700" text-anchor="start" letter-spacing="-0.5">Mean travel time (s)</text>
+<rect x="605" y="104" width="16" height="16" rx="3" fill="#0c8c80" stroke="none" />
+<text x="629" y="119" font-size="19" fill="#50647b" font-weight="550" text-anchor="start" letter-spacing="0">Max-Pressure</text>
+<rect x="801" y="104" width="16" height="16" rx="3" fill="#6855c9" stroke="none" />
+<text x="825" y="119" font-size="19" fill="#50647b" font-weight="550" text-anchor="start" letter-spacing="0">Full DQN</text>
+<text x="1031" y="119" font-size="19" fill="#50647b" font-weight="550" text-anchor="middle" letter-spacing="0">Change</text>
+<text x="604" y="84" font-size="19" fill="#50647b" font-weight="400" text-anchor="start" letter-spacing="0">Full DQN compared with Max-Pressure</text>
+<text x="28" y="197" font-size="24" fill="#112540" font-weight="650" text-anchor="start" letter-spacing="-0.3">Low</text>
+<text x="28" y="227" font-size="22" fill="#50647b" font-weight="400" text-anchor="start" letter-spacing="0">250</text>
+<g id="low">
+<rect x="216" y="162" width="102" height="76" rx="8" fill="#c9def8" stroke="none" />
+<text x="267" y="209" font-size="26" fill="#112540" font-weight="650" text-anchor="middle" letter-spacing="0">5.6</text>
+<rect x="328" y="162" width="102" height="76" rx="8" fill="#d1e3f9" stroke="none" />
+<text x="379" y="209" font-size="26" fill="#112540" font-weight="650" text-anchor="middle" letter-spacing="0">4.4</text>
+<rect x="440" y="162" width="102" height="76" rx="8" fill="#d4e5f9" stroke="none" />
+<text x="491" y="209" font-size="26" fill="#112540" font-weight="650" text-anchor="middle" letter-spacing="0">4.1</text>
+<rect x="605" y="173" width="121.285" height="18" rx="4" fill="#0c8c80" stroke="none" />
+<text x="737.285" y="189" font-size="21" fill="#112540" font-weight="600" text-anchor="start" letter-spacing="0">56.7</text>
+<rect x="605" y="207" width="118.763" height="18" rx="4" fill="#6855c9" stroke="none" />
+<text x="734.763" y="223" font-size="21" fill="#112540" font-weight="600" text-anchor="start" letter-spacing="0">55.5</text>
+<text x="1031" y="208" font-size="24" fill="#087869" font-weight="700" text-anchor="middle" letter-spacing="0">−2.1%</text>
+</g>
+<text x="28" y="316" font-size="24" fill="#112540" font-weight="650" text-anchor="start" letter-spacing="-0.3">Medium</text>
+<text x="28" y="346" font-size="22" fill="#50647b" font-weight="400" text-anchor="start" letter-spacing="0">400</text>
+<g id="med">
+<rect x="216" y="281" width="102" height="76" rx="8" fill="#446cae" stroke="none" />
+<text x="267" y="328" font-size="26" fill="#fff" font-weight="650" text-anchor="middle" letter-spacing="0">16.1</text>
+<rect x="328" y="281" width="102" height="76" rx="8" fill="#9bc1ef" stroke="none" />
+<text x="379" y="328" font-size="26" fill="#112540" font-weight="650" text-anchor="middle" letter-spacing="0">11.9</text>
+<rect x="440" y="281" width="102" height="76" rx="8" fill="#a5c7f1" stroke="none" />
+<text x="491" y="328" font-size="26" fill="#112540" font-weight="650" text-anchor="middle" letter-spacing="0">10.4</text>
+<rect x="605" y="292" width="172.13" height="18" rx="4" fill="#0c8c80" stroke="none" />
+<text x="788.13" y="308" font-size="21" fill="#112540" font-weight="600" text-anchor="start" letter-spacing="0">80.4</text>
+<rect x="605" y="326" width="150.766" height="18" rx="4" fill="#6855c9" stroke="none" />
+<text x="766.766" y="342" font-size="21" fill="#112540" font-weight="600" text-anchor="start" letter-spacing="0">70.5</text>
+<text x="1031" y="327" font-size="24" fill="#087869" font-weight="700" text-anchor="middle" letter-spacing="0">−12.4%</text>
+</g>
+<text x="28" y="435" font-size="24" fill="#112540" font-weight="650" text-anchor="start" letter-spacing="-0.3">High</text>
+<text x="28" y="465" font-size="22" fill="#50647b" font-weight="400" text-anchor="start" letter-spacing="0">475</text>
+<g id="high">
+<rect x="216" y="400" width="102" height="76" rx="8" fill="#204d94" stroke="none" />
+<text x="267" y="447" font-size="26" fill="#fff" font-weight="650" text-anchor="middle" letter-spacing="0">22.0</text>
+<rect x="328" y="400" width="102" height="76" rx="8" fill="#2a559b" stroke="none" />
+<text x="379" y="447" font-size="26" fill="#fff" font-weight="650" text-anchor="middle" letter-spacing="0">20.3</text>
+<rect x="440" y="400" width="102" height="76" rx="8" fill="#305a9f" stroke="none" />
+<text x="491" y="447" font-size="26" fill="#fff" font-weight="650" text-anchor="middle" letter-spacing="0">19.4</text>
+<rect x="605" y="411" width="254.013" height="18" rx="4" fill="#0c8c80" stroke="none" />
+<text x="870.013" y="427" font-size="21" fill="#112540" font-weight="600" text-anchor="start" letter-spacing="0">118.7</text>
+<rect x="605" y="445" width="281.451" height="18" rx="4" fill="#6855c9" stroke="none" />
+<text x="897.451" y="461" font-size="21" fill="#112540" font-weight="600" text-anchor="start" letter-spacing="0">131.5</text>
+<text x="1031" y="446" font-size="24" fill="#b54922" font-weight="700" text-anchor="middle" letter-spacing="0">+10.8%</text>
+</g>
+<text x="28" y="542" font-size="19" fill="#50647b" font-weight="400" text-anchor="start" letter-spacing="0">Both times exclude delays before network entry.</text>
+<text x="604" y="542" font-size="19" fill="#50647b" font-weight="400" text-anchor="start" letter-spacing="0">Percent changes use unrounded means.</text>
 </g>
 </svg>
