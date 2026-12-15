@@ -65,7 +65,9 @@ Run `python3 case_analysis.py` to regenerate [case_analysis.csv](case_analysis.c
 
 ## Train the controllers or reanalyze individual JSON records
 
-The network is supplied in `net/one.net.xml`. The environment in `simenv.py` advances by five seconds when a phase holds and eight seconds when a switch adds yellow. Demand is 250, 400 or 475 vehicles/hour per approach. `agents.py` defines the learned controllers and `baselines.py` defines fixed-time and Max-Pressure control.
+**SUMO setup.** The network in `net/one.net.xml` has one lane per approach. The environment in `simenv.py` advances by five seconds when a phase holds and eight seconds when a switch adds yellow. Demand is 250, 400 or 475 vehicles/hour per approach. For a given demand level and seed, scheduled arrivals and turns stay fixed across methods and penetration rates. The controller can still affect when vehicles enter a congested lane.
+
+**Baselines.** Fixed-time control alternates 30-second green phases. Our single-intersection Max-Pressure baseline selects the axis with more vehicles on its two incoming lanes, including moving vehicles, and breaks ties in favor of north–south traffic. See `baselines.py` for both rules and `agents.py` for the learned controllers.
 
 Use a separate working copy to preserve the supplied CSVs. Activate the virtual environment above and install all dependencies with `python -m pip install -r requirements.txt`. To run all 320 jobs with four workers, start with an empty `results/` directory. Existing JSON files are validated before they are skipped. Move any existing results directory outside your working copy before a from-scratch run. The launcher stops on worker failure, and aggregation validates the full 320-run design before replacing the CSV files.
 
