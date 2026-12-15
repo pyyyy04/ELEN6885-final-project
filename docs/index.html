@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1017">
+  <title>Signal Lab · Traffic signal control</title>
+  <meta name="description" content="Replay matched SUMO traffic, compare Max-Pressure with deep reinforcement learning and explore the effects of connected vehicle penetration.">
+  <link rel="icon" href="icon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="analysis.css">
+  <link rel="modulepreload" href="scene.js">
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap top">
+      <a class="logo" href="#replay"><img src="icon.svg" width="32" height="32" alt="">Signal Lab</a>
+      <nav id="nav" aria-label="Explore">
+        <a href="#replay" data-en="Replay" data-zh="仿真回放"></a>
+        <a href="#results" data-en="Results" data-zh="实验结果"></a>
+        <a href="#training" data-en="Training" data-zh="训练曲线"></a>
+      </nav>
+      <div class="tools">
+        <button type="button" id="lang" aria-label="中文 / English" title="中文 / English">中文</button>
+        <span class="divider"></span>
+        <a target="_blank" rel="noopener" href="https://github.com/pyyyy04/ELEN6885-final-project/blob/main/paper_source/main_inl.pdf"><span data-en="Report" data-zh="论文"></span><i data-icon="arrow"></i></a>
+        <a class="gh" target="_blank" rel="noopener" aria-label="GitHub" href="https://github.com/pyyyy04/ELEN6885-final-project"><i data-icon="github"></i><span>GitHub</span></a>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>Enable JavaScript to view the interactive SUMO replay. The report and code are linked above.</noscript>
+    <section id="replay">
+      <div class="heading">
+        <div>
+          <h1 data-en="Intersection replay" data-zh="路口仿真回放"></h1>
+          <p data-en="Compare two signal controllers with identical traffic arrivals and turns." data-zh="在相同的车辆到达时间和转向条件下，对比两种信号灯控制策略。"></p>
+        </div>
+        <div class="settings">
+          <div class="setting">
+            <div class="field"><span data-en="Traffic demand" data-zh="车流需求"></span><span id="rate"></span></div>
+            <div id="demand" class="options" role="group" aria-label="Traffic demand"></div>
+          </div>
+          <div class="setting">
+            <div class="field"><span data-en="Connected vehicles" data-zh="联网车辆占比"></span><button class="mini" data-explain="cv" aria-label="Connected vehicles"><i data-icon="info"></i></button></div>
+            <div id="pen" class="options" role="group" aria-label="Connected vehicles"></div>
+          </div>
+        </div>
+      </div>
+      <div id="stage">
+        <div class="pair" id="pair"></div>
+        <div class="player">
+          <div class="transport">
+            <button class="plain" id="reset" aria-label="Restart"><i data-icon="reset"></i></button>
+            <button id="toggle" aria-label="Play" disabled><i data-icon="play"></i></button>
+            <div class="clock"><output id="clock">27:30</output><span> / 30:00</span></div>
+          </div>
+          <div class="seek">
+            <canvas id="profile" aria-hidden="true"></canvas>
+            <input id="seek" type="range" aria-label="Replay time" min="0" max="1800" step="1" value="1650">
+            <span id="seektip" hidden></span>
+          </div>
+          <div class="speed-zoom">
+            <label class="speeds"><select id="speed" aria-label="Playback speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select><i data-icon="down"></i></label>
+            <span class="divider"></span>
+            <button class="plain" id="out" aria-label="Zoom out"><i data-icon="out"></i></button>
+            <button class="plain" id="in" aria-label="Zoom in"><i data-icon="in"></i></button>
+            <button class="plain" id="expand" aria-label="Enlarge"><i data-icon="expand"></i></button>
+          </div>
+        </div>
+        <div class="legend">
+          <span><i class="car cv"></i><b data-en="Connected" data-zh="联网车"></b></span>
+          <span><i class="car"></i><b data-en="Unconnected" data-zh="非联网车"></b></span>
+          <span class="spark"><i data-icon="trend"></i><b data-en="Stopped vehicles" data-zh="停车排队数"></b></span>
+          <button class="details" data-explain="all"><i data-icon="info"></i><span data-en="About this replay" data-zh="回放说明"></span></button>
+        </div>
+        <div id="notice" role="status" hidden></div>
+      </div>
+      <div class="note">
+        <div class="stamp"><i data-icon="layers"></i><span>SUMO</span> <small>1.29</small></div>
+        <div class="source" id="source"></div>
+        <a class="link" href="#results"><span data-en="View paper results" data-zh="查看论文结果"></span><i data-icon="right"></i></a>
+      </div>
+    </section>
+    <section id="analysis" class="analysis" hidden></section>
+  </main>
+  <footer class="wrap"><div>Columbia University <span>·</span> ELEN E6885 <span>·</span> Fall 2026</div><div>Nuo Shi <span>·</span> Zhenjie Zhu <span>·</span> Pengyu Lai</div></footer>
+  <dialog id="method"><div class="dialog-top"><h2></h2><button class="plain" id="close" aria-label="Close"><i data-icon="close"></i></button></div><div id="explanation"></div></dialog>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
