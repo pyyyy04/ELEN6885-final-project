@@ -14,7 +14,8 @@ import time
 
 TEST_SEEDS = list(range(1000, 1010))
 CURVE_SEEDS = list(range(2000, 2003))
-
+METHODS = ("fixed", "mp", "mp_cv", "a2c_full", "a2c_cv", "a2c_asym",
+           "dqn_full", "dqn_cv", "dqn_asym", "dqn_iter")
 
 METRICS = ("avg_wait", "avg_queue", "avg_travel", "throughput", "departed", "generated")
 
@@ -81,13 +82,20 @@ def evaluate(env, agent, seeds):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--method", required=True); ap.add_argument("--pen", type=float, default=1.0)
-    ap.add_argument("--demand", default="med"); ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--episodes", type=int, default=200); ap.add_argument("--out", default="results")
+    ap.add_argument("--method", required=True, choices=METHODS)
+    ap.add_argument("--pen", type=float, default=1.0, help="Connected-vehicle fraction in [0, 1]")
+    ap.add_argument("--demand", choices=("low", "med", "high"), default="med")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--episodes", type=int, default=200)
+    ap.add_argument("--out", default="results")
     a = ap.parse_args()
-    os.makedirs(a.out, exist_ok=True)
+    if not math.isfinite(a.pen) or not 0 <= a.pen <= 1:
+        ap.error("--pen must be a finite fraction between 0 and 1 inclusive")
+    if not 0 <= a.seed < 2**32:
+        ap.error("--seed must be an integer between 0 and 4294967295 inclusive")
     if a.episodes < 1:
         ap.error("--episodes must be positive")
+    os.makedirs(a.out, exist_ok=True)
     config = (a.method, a.pen, a.demand, a.seed, a.episodes)
     fn = Path(a.out) / run_name(*config[:4])
     if fn.exists():
