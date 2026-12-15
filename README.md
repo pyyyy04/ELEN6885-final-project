@@ -110,10 +110,13 @@ The full study compares Double DQN, actor–critic variants, fixed-time control 
 
 The [scenario analysis](cvtsc-signal-control/case_analysis.csv) compares each of the ten Full DQN policies with Max-Pressure on matched demand. At high demand, the DQN had shorter waits, longer trips and fewer completions in 67 of 100 model–scenario pairs. The same ten policies are reused across scenarios, so these counts are descriptive.
 
-The [training diagnostics](cvtsc-signal-control/figs/training_diagnostics.pdf) show episode returns, objective values and action entropy from a separate set of 21 runs. This check uses three training seeds at medium demand and 10% CV penetration. The original 320 runs and all 42 comparisons remain unchanged. See the [reproduction guide](cvtsc-signal-control/README.md) for the learning-rate grid, test data and known variation on retraining.
+The [training curves](cvtsc-signal-control/figs/training_diagnostics.pdf) show returns, loss and action entropy for nine runs from a separate 21-run study. Figure S1 and Table S3 in the report show the curves and the effect of learning rate. The [reproduction guide](cvtsc-signal-control/README.md#check-the-controller-behavior) includes two further checks.
+
+- All 50 archived CV-only A2C tests at medium demand and 10% penetration matched an alternating five-second green rule on six measures. A retrained policy requested a switch at each of 2,250 unconstrained decisions. The original models' actions were not recorded.
+- Breaking ties with integer vehicle counts changed 45 of 120 Max-Pressure test outcomes. At high demand, both implementations still completed more trips with shorter mean travel time than Full DQN. The main tables retain the published floating-point rule.
 
 ## Rebuild the paper
 
-Run `bash build_report.sh` from the project root with Tectonic installed. The script copies the five table bodies and two figures from `cvtsc-signal-control/figs/` into a temporary build directory and builds one combined PDF at `paper_source/main_inl.pdf`. The first build may need internet access to obtain TeX packages.
+Run `bash build_report.sh` from the project root with Tectonic installed. The script copies the five generated table bodies and three figures from `cvtsc-signal-control/figs/` into a temporary build directory and builds one combined PDF at `paper_source/main_inl.pdf`. The first build may need internet access to obtain TeX packages.
 
-The [paper_source](paper_source/) directory is also self-contained for LaTeX editing. Compile `main_inl.tex` to build the entire report. Pages 1–5 contain the main text. Page 6 combines references and individual contributions. Page 7 contains the training settings, evaluation protocol and Tables S1 and S2.
+The [paper_source](paper_source/) directory is also self-contained for LaTeX editing. Compile `main_inl.tex` to build the entire report. Pages 1–5 contain the main text. Page 6 combines references and individual contributions. Page 7 contains the training settings, evaluation protocol and Tables S1 and S2. Page 8 presents the training diagnostics, learning-rate comparison and A2C policy check.
