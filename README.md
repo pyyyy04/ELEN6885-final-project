@@ -1,30 +1,95 @@
 # How Much Traffic Must a Signal Controller Observe?
 
-**Connected-Vehicle Penetration and Asymmetric Training in Deep RL**
-
-Nuo Shi · Zhenjie Zhu · Pengyu Lai
-
-Interactive visualization by Pengyu Lai with [OpenAI Codex](https://github.com/codex)
-
+**Connected-Vehicle Penetration and Asymmetric Training in Deep RL**<br>
+Nuo Shi · Zhenjie Zhu · Pengyu Lai<br>
 Columbia University · ELEN E6885 Introduction to Reinforcement Learning · Fall 2026
 
-**[Launch the interactive demo ↗](https://pyyyy04.github.io/ELEN6885-final-project/)** · [Project report](paper_source/main_inl.pdf) · [Reproduction guide](cvtsc-signal-control/README.md) · [LaTeX source](paper_source/)
+[**Project report**](paper_source/main_inl.pdf) · [Reproduction guide](cvtsc-signal-control/README.md) · [LaTeX source](paper_source/) · [Replay data](docs/README.md)
 
-[![Synchronized SUMO replay of two controllers responding to the same traffic at a four-way intersection](docs/preview.gif)](https://pyyyy04.github.io/ELEN6885-final-project/)
+[![Open Signal Lab. At high demand, Max-Pressure on the left and Full DQN on the right control the same simulated intersection.](docs/preview.gif)](https://pyyyy04.github.io/ELEN6885-final-project/#replay)
 
-Choose two controllers, adjust traffic demand and the share of connected vehicles, and scrub through 30 minutes of matched SUMO traffic. The replay uses new simulations. The results and training charts use the archived experiments from the paper. [Data sources and replay instructions](docs/README.md)
+<table>
+<tr>
+<td align="center" width="33%"><a href="https://pyyyy04.github.io/ELEN6885-final-project/#replay"><strong>🚦 Interactive Simulation ↗</strong></a><br>Replay 30 minutes of traffic with two controllers.</td>
+<td align="center" width="34%"><a href="https://pyyyy04.github.io/ELEN6885-final-project/#results"><strong>📊 Experiment Results ↗</strong></a><br>Compare delays and throughput across 49 settings.</td>
+<td align="center" width="33%"><a href="https://pyyyy04.github.io/ELEN6885-final-project/#training"><strong>📈 Training Curves ↗</strong></a><br>Track learning over 200 episodes and 10 training seeds.</td>
+</tr>
+</table>
 
-## Research questions
+**Try it in [Signal Lab](https://pyyyy04.github.io/ELEN6885-final-project/#replay).** Switch the right panel to **CV-only DQN** and raise the connected-vehicle (CV) share from 10% to 50%. This controller sees only the mint cars. With the default pair, the CV setting changes only the colors because both controllers see all vehicles.
 
-At a simulated four-way intersection, how much performance does a signal controller lose when it observes only connected vehicles? Can a fully informed teacher help a student that sees only connected vehicles at deployment?
+The preview shows a single high-demand SUMO replay with matching arrivals and turns (traffic seed 1004, retrained DQN seed 0). The charts and tables below use the original experiments.
 
-We compare fully observed and CV-only Double DQN, teacher–student training, actor–critic variants, fixed-time control and Max-Pressure in SUMO. The experiment varies the fraction of connected vehicles and the traffic demand while keeping scheduled arrivals and turns matched across methods.
+Interactive visualization by Pengyu Lai with [OpenAI Codex](https://github.com/codex).
 
-## Findings
+## What changes when the signal sees fewer vehicles?
 
-- At medium demand, raising the connected-vehicle share from 10% to 50% reduced mean waiting time for the CV-only DQN from 16.1 to 10.4 seconds. The fully observed DQN averaged 10.0 seconds.
-- The teacher gave no consistent improvement in final performance. None of the 18 main comparisons remained significant after Holm correction.
-- At high demand, the fully observed DQN recorded shorter waits than Max-Pressure but completed fewer trips. On average, 27.6 vehicles were still waiting to enter under DQN, compared with 7.2 under Max-Pressure. Waiting time excludes this delay.
+We trained a signal controller at a four-way intersection using only connected vehicles as its traffic input. We also tested whether a teacher that could see every vehicle could help a student with limited visibility. The student (Asymmetric DQN) and CV-only DQN both observe only connected vehicles at deployment.
+
+[![Mean wait falls as CV share rises at all three demand levels. Full DQN has shorter mean trips than Max-Pressure at low and medium demand and longer trips at high demand. Open the interactive results.](docs/demand.svg)](https://pyyyy04.github.io/ELEN6885-final-project/#results)
+
+- **Visibility mattered.** At medium demand, mean wait for CV-only DQN fell from **16.1 s** at 10% CVs to **10.4 s** at 50%. Full DQN averaged **10.0 s**.
+- **The teacher gave no consistent advantage.** None of the 18 primary comparisons between Asymmetric DQN and CV-only DQN remained significant after Holm correction.
+- **Shorter waits could hide longer trips.** At high demand, Full DQN averaged **18.3 s** of waiting versus **28.7 s** for Max-Pressure. Trips took **131.5 s** versus **118.7 s**, and **27.6** versus **7.2** vehicles were still waiting to enter at episode end.
+
+## Compare traffic demand
+
+Expand a row to see nine controller settings. Each controller uses the same ten test seeds. DQN values also average over ten training seeds. A dash means the controller does not depend on the CV share.
+
+<details>
+<summary><strong>Low demand</strong> · 250 vehicles per hour per approach</summary>
+
+| Controller | CV share | Wait (s) | Travel (s) | Completed | Pending |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Max-Pressure | — | 5.1 | 56.7 | 484.6 | 0.0 |
+| Full DQN | — | 3.3 | 55.5 | 484.7 | 0.0 |
+| Fixed-time | — | 11.3 | 64.7 | 482.9 | 0.0 |
+| CV-only DQN | 10% | 5.6 | 59.9 | 481.9 | 0.0 |
+| CV-only DQN | 30% | 4.4 | 57.4 | 484.0 | 0.0 |
+| CV-only DQN | 50% | 4.1 | 56.8 | 483.8 | 0.0 |
+| Asymmetric DQN | 10% | 5.4 | 59.4 | 482.9 | 0.0 |
+| Asymmetric DQN | 30% | 5.2 | 58.2 | 483.8 | 0.0 |
+| Asymmetric DQN | 50% | 4.1 | 56.6 | 484.1 | 0.0 |
+
+</details>
+
+<details>
+<summary><strong>Medium demand</strong> · 400 vehicles per hour per approach</summary>
+
+| Controller | CV share | Wait (s) | Travel (s) | Completed | Pending |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Max-Pressure | — | 16.1 | 80.4 | 768.2 | 0.1 |
+| Full DQN | — | 10.0 | 70.5 | 771.0 | 0.1 |
+| Fixed-time | — | 36.6 | 103.9 | 744.6 | 4.4 |
+| CV-only DQN | 10% | 16.1 | 87.2 | 753.9 | 2.9 |
+| CV-only DQN | 30% | 11.9 | 76.3 | 768.9 | 0.0 |
+| CV-only DQN | 50% | 10.4 | 71.0 | 771.8 | 0.1 |
+| Asymmetric DQN | 10% | 14.1 | 88.0 | 758.2 | 0.3 |
+| Asymmetric DQN | 30% | 12.4 | 76.8 | 768.5 | 0.1 |
+| Asymmetric DQN | 50% | 12.9 | 77.8 | 766.5 | 1.2 |
+
+</details>
+
+<details>
+<summary><strong>High demand</strong> · 475 vehicles per hour per approach</summary>
+
+| Controller | CV share | Wait (s) | Travel (s) | Completed | Pending |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| Max-Pressure | — | 28.7 | 118.7 | 865.2 | 7.2 |
+| Full DQN | — | 18.3 | 131.5 | 837.8 | 27.6 |
+| Fixed-time | — | 63.7 | 148.4 | 843.9 | 21.4 |
+| CV-only DQN | 10% | 22.0 | 137.9 | 803.0 | 53.9 |
+| CV-only DQN | 30% | 20.3 | 135.2 | 830.2 | 30.7 |
+| CV-only DQN | 50% | 19.4 | 129.2 | 832.0 | 31.2 |
+| Asymmetric DQN | 10% | 21.3 | 165.2 | 794.9 | 46.2 |
+| Asymmetric DQN | 30% | 19.3 | 145.2 | 816.6 | 37.6 |
+| Asymmetric DQN | 50% | 19.5 | 146.4 | 819.5 | 33.4 |
+
+</details>
+
+**Wait** counts time stopped on incoming lanes. **Travel** runs from network entry to arrival or episode end. Both include unfinished trips and exclude delays before entry. **Completed** counts finished trips and **Pending** counts vehicles still waiting to enter. Counts are per episode. All means are rounded to one decimal place.
+
+[Explore the results](https://pyyyy04.github.io/ELEN6885-final-project/#results) · [View the results table](cvtsc-signal-control/table_results.csv) · [Read the statistical tests](cvtsc-signal-control/test_results.csv)
 
 ## Verify the results offline
 
@@ -39,7 +104,7 @@ python3 case_analysis.py
 python3 diagnostics.py
 ```
 
-The [run archive](cvtsc-signal-control/run_records.zip) contains all 320 runs used in the main and supplementary analyses, plus 60 exploratory runs kept separate. Each JSON file includes ten test episodes. The [reproduction guide](cvtsc-signal-control/README.md) explains how to regenerate the figures, tables and statistics or retrain the controllers.
+The full study compares Double DQN, actor–critic variants, fixed-time control and Max-Pressure. The [run archive](cvtsc-signal-control/run_records.zip) contains all 320 runs used in the main and supplementary analyses, plus 60 exploratory runs kept separate. Each JSON file includes ten test episodes. The [reproduction guide](cvtsc-signal-control/README.md) explains how to regenerate the figures, tables and statistics or retrain the controllers.
 
 ## Independent checks
 
