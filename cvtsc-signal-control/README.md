@@ -34,6 +34,37 @@ python3 verify_tests.py
 
 The original analysis rounded two raw P-values to 0.024 before correction, giving 0.432. Using full precision gives 0.423410. The inference is unchanged.
 
+## Check DQN retraining
+
+For the medium-demand, 30% CV comparison in Tables 1 and 2, run `python3 check_dqn.py` from this directory. It uses only the standard library. It validates 20 archived runs against their 200 test episodes and checks the waiting and travel time means and sample standard deviations against `table_results.csv`. It does not train a model or write any files.
+
+To train from scratch, use Python 3.12 in a fresh virtual environment. Run either check after installing the dependencies.
+
+```bash
+python3.12 -m venv .venv-dqn
+source .venv-dqn/bin/activate
+python -m pip install -r requirements.txt
+python check_dqn.py --retrain one
+python check_dqn.py --retrain all --workers 3 --out dqn-check
+```
+
+- `one` trains asymmetric DQN twice with seed 0 in separate processes and empty directories. The check fails if the two fresh runs differ at any of the 11 checkpoints, on any of the ten test episodes or in any of the six means. Differences from the historical run are reported separately.
+- `all` trains both methods with seeds 0–9 and repeats asymmetric seed 0 as a separate check. Each run trains for 200 episodes and uses traffic seeds 1000–1009. The extra repeat is excluded from the averages.
+- `--out` saves the new JSON records and environment details in a new directory. Omit it to use temporary storage. Neither mode reads cached training results from `results/` or changes the paper data.
+
+| Data and controller | Waiting time (s) | Travel time (s) |
+| --- | ---: | ---: |
+| Archive · CV-only DQN | 11.86 ± 2.15 | 76.25 ± 6.67 |
+| Archive · Asymmetric DQN | 12.43 ± 0.84 | 76.80 ± 3.16 |
+| Retrained · CV-only DQN | 10.72 ± 1.38 | 73.15 ± 3.72 |
+| Retrained · Asymmetric DQN | 13.09 ± 2.83 | 78.36 ± 7.04 |
+
+Each cell gives the mean and sample standard deviation across ten training seeds. The independent rerun used macOS arm64, Python 3.12.14, PyTorch 2.15.0, NumPy 2.5.5 and SUMO 1.29.0. At this setting, CV-only DQN had lower mean waiting and travel times in both batches. The size of the gap changed. This single setting does not reproduce the full study's significance tests.
+
+We repeated the full 20-run comparison in this environment. All 20 fresh runs matched their repeats at every saved checkpoint and on all ten test episodes. Only 5 of 20 matched the historical archive on every test metric. The published results use the archive throughout.
+
+For asymmetric DQN seed 0 alone, the archive gives 12.658 s of waiting and the fresh runs give 10.265 s. The first observed checkpoint difference was at episode 40. The original model weights and complete training environment were not archived. [PyTorch reproducibility notes](https://docs.pytorch.org/docs/2.15/notes/randomness.html) explain why a fixed seed does not guarantee identical results across platforms or releases. Use the archive for the published numbers and the fresh runs to assess repeatability in your environment.
+
 ## Regenerate figures and LaTeX tables
 
 ```bash
@@ -77,7 +108,7 @@ python verify_tables.py
 python make_figs.py --results results
 ```
 
-`run_all.sh` calls `make_jobs.py`, `run_experiment.py` and `aggregate.py`. Training may yield small numerical differences across simulator and library versions.
+`run_all.sh` calls `make_jobs.py`, `run_experiment.py` and `aggregate.py`. Fresh training can change individual policies and group averages. See the [DQN retraining check](#check-dqn-retraining).
 
 **Run one matched comparison.** At medium demand and 30% CV penetration, both controllers observe only connected vehicles during evaluation. The first command trains an asymmetric DQN for 200 episodes. The second evaluates Max-Pressure without training. Use a fresh `paired/` directory to keep these runs separate from the full study.
 
