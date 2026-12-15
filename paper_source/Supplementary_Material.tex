@@ -1,4 +1,4 @@
-% Page 7 of the combined report. The protocol and tables use the full text width.
+% Supplement to the combined report. The protocol and tables use the full text width.
 \appendix
 \setcounter{table}{0}
 \renewcommand{\thetable}{S\arabic{table}}
@@ -75,3 +75,34 @@ Demand & Fixed & Max-P. & DQN-full & CV-only & Asym. & CV-only & Asym. & CV-only
 \bottomrule
 \end{tabular}
 \end{table}
+
+\clearpage
+\setcounter{figure}{0}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theHfigure}{supplement.\arabic{figure}}
+\section{Training stability and controller behavior}\label{app:checks}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{training_diagnostics.pdf}
+\caption{Independent training runs at medium demand. The panels show nine of the 21 diagnostic runs, all at learning rate 0.001. The loss axes use logarithmic scales. The asymmetric loss combines teacher and student objectives, so loss magnitudes are not directly comparable across methods.}\label{fig:diag}
+\end{figure}
+
+\textbf{Learning rate and stability.}
+We ran both DQNs at three learning rates and CV-only A2C at 0.001, each with training seeds 0--2. The curves show a dip in the CV-only DQN return around episode 60 and a later recovery. A2C entropy fell as its policy became more predictable. For DQN, the entropy plateau follows directly from the exploration floor ($\epsilon=0.05$). These runs cover one demand level and one penetration rate. They cannot establish convergence across the full study.
+
+\begin{table}[H]
+\caption{Mean waiting time in seconds in the independent runs. Each entry gives the mean and sample SD over three training seeds, each evaluated on ten traffic seeds. No test result was used to select a learning rate.}\label{tab:sens}
+\centering\small\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{11pt}
+\begin{tabular}{lccc}
+\toprule
+Learning rate & 0.0005 & 0.001 & 0.002 \\
+\midrule
+CV-only DQN & $19.52\pm2.59$ & $15.53\pm3.52$ & $17.76\pm5.45$ \\
+Asymmetric DQN & $19.10\pm0.19$ & $13.35\pm0.53$ & $16.04\pm6.03$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Does A2C adapt to traffic?}
+With medium demand and 10\% CVs, a rule alternating 5\,s greens with 3\,s yellow matched all six measures in every archived CV-only A2C test (five training seeds, ten traffic seeds). Both averaged 18.80\,s waiting and 141.65\,s traveling. After retraining with seed 0, we logged the greedy policy before the simulator applied its timing constraints. It requested a switch at all 2,250 free decisions across the ten tests. This is consistent with periodic switching. Only the new run provides direct evidence about actions. The main study used 30\,s greens for its fixed-time baseline.

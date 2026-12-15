@@ -82,7 +82,7 @@ The 11 observation features are two counts per approach (all visible vehicles an
 \]
 A phase change thus incurs the halting cost during yellow as well as green. The denominator stays fixed. We discount by $\gamma=0.95$ per decision and treat the time limit as terminal.
 
-\textbf{Baselines.} Fixed-time control alternates 30\,s green phases. Our single-intersection Max-Pressure baseline selects the axis with more vehicles on its two incoming lanes, including moving vehicles, and breaks ties in favor of NS. We evaluate both full and CV-only counts.
+\textbf{Baselines.} Fixed-time alternates 30\,s greens. Max-Pressure sums normalized vehicle counts (moving and stopped) by axis and selects the larger sum. Equal float32 sums favor NS. Rounding can split integer ties (Section~\ref{sec:discussion}). We test full and CV-only counts.
 
 \textbf{Direct DQN training.} We train Double DQN \cite{mnih2015human,vanhasselt2016double} for 200 episodes with fresh demand in each episode. DQN-full and DQN-CV use $o^f$ and $o^c$, respectively. Each network has two hidden layers of 64 tanh units. We use Adam, a Huber temporal-difference (TD) loss, and batches of 64 transitions sampled from replay. The \hyperref[app:hp]{supplement} lists the training settings.
 
@@ -176,21 +176,21 @@ At 50\% penetration, the low-demand gap (4.1 versus 3.3\,s) was under one second
 \textbf{Comparison with Max-Pressure.}
 At medium demand, the CV-only DQN had shorter mean travel times than full-observation Max-Pressure at 30\% and 50\% penetration (76.3 and 71.0\,s versus 80.4\,s). At low demand it was slightly slower at both rates (57.4 and 56.8\,s versus 56.7\,s).
 
-Restricting Max-Pressure to CVs raised its medium-demand waiting time from 16.1\,s to 24.7, 16.6, and 16.2\,s at 10\%, 30\%, and 50\%, respectively. At 10\%, the increase was larger than for DQN. Multiplying both directional counts by $1/p$ would preserve the comparison, including ties. In particular, when no CV is visible the controller requests NS green regardless of how many unseen vehicles are waiting.
+At medium demand, restricting Max-Pressure to CVs raised mean wait from 16.1\,s to 24.7, 16.6, and 16.2\,s at 10\%, 30\%, and 50\% penetration. At 10\%, the increases were 8.65\,s for Max-Pressure and 6.05\,s for DQN. With no visible CVs, Max-Pressure requests NS green regardless of unseen queues.
 
 \textbf{Q2. Does asymmetric training help?}
-We found no consistent improvement in final performance. Of the 18 comparisons across three demand levels, three penetration rates, and two time metrics, two gave unadjusted $P<0.05$. In both, the asymmetric student had \emph{longer} mean travel time than the directly trained CV-only DQN. The differences were $+6.8$\,s at medium demand and 50\% penetration ($P=0.0235$) and $+27.4$\,s at high demand and 10\% penetration ($P=0.0239$). Both Holm-adjusted values were 0.423. The smallest adjusted value in the paired analysis was 0.244.
+We found no consistent improvement in final performance. Of the 18 comparisons across three demand levels, three penetration rates, and two time metrics, two Welch tests gave unadjusted $P<0.05$. In both, the asymmetric student had \emph{longer} mean travel time than the directly trained CV-only DQN. The differences were $+6.8$\,s at medium demand and 50\% penetration ($P=0.0235$) and $+27.4$\,s at high demand and 10\% penetration ($P=0.0239$). Both Holm-adjusted values were 0.423. The smallest adjusted value in the paired analysis was 0.244.
 
 The largest reductions in mean waiting time were 2.0\,s at medium demand and 10\% penetration ($P=0.193$) and 1.0\,s at high demand and 30\% penetration ($P=0.130$). Neither difference reached the 5\% level even before correction.
 
 \textbf{Actor--critic results.} At medium demand, mean waiting times for CV-only and asymmetric A2C were 18.8 versus 18.2\,s at 10\%, 17.3 versus 16.3\,s at 30\%, and 15.3 versus 16.7\,s at 50\%. Across these six configurations the SD ranged from 0 to 3.5\,s. Full-observation A2C averaged 14.4\,s versus 10.0\,s for DQN. The different update schedules limit comparisons between algorithms.
 
-For CV-only A2C at 10\%, all five training runs yielded identical waiting times on each test seed. Each run also reached a mean of 18.4\,s on the three learning-curve seeds by episode 60 and retained that score at every later checkpoint. Identical scores alone cannot establish whether the policies chose the same actions.
+At 10\% penetration, all 50 CV-only A2C test records matched a rule alternating 5\,s greens on all six metrics. A retrained policy requested a switch at every free decision. The archive contains no action traces (Appendix~\ref{app:checks}).
 
 \textbf{Why controller rankings change at high demand.}\label{sec:metric}
 DQN-full recorded less waiting time than Max-Pressure (18.3 versus 28.7\,s) but longer travel time (131.5 versus 118.7\,s) and fewer completed trips (838 versus 865 per episode). On average, 27.6 vehicles had yet to enter under DQN-full and 7.2 under Max-Pressure (Table~\ref{tab:notins}). At 10\%, the CV-only and asymmetric DQNs left 53.9 and 46.2 vehicles outside.
 
-On high-demand test seed 1004, all ten DQN-full models showed this reversal. Mean waiting time was 18.6\,s versus 25.2\,s for Max-Pressure, but travel time was 136.3 versus 105.4\,s. DQN-full left 44.9 vehicles outside on average. Max-Pressure admitted all 969.
+All ten DQN-full models showed this reversal on one high-demand test seed (1004). Mean waiting time was 18.6\,s versus 25.2\,s for Max-Pressure, but travel time was 136.3 versus 105.4\,s. DQN-full left 44.9 vehicles outside on average. Max-Pressure admitted all 969.
 
 When a lane is full, SUMO delays insertion. A vehicle waiting upstream contributes nothing to the halting count used by the reward or to measured waiting time until it enters. This omission can favor controllers that leave more traffic outside the network, although the entry counts alone cannot tell us how much delay went unmeasured. At low and medium demand, each controller in Supplementary Table~\ref{tab:entry} admitted over 99\% of scheduled vehicles on average.
 
@@ -221,18 +221,20 @@ By episode 200 the gap had narrowed to 13.7 versus 14.7\,s at medium demand, and
 
 \textbf{Self-iteration.} In 60 supplementary runs at medium and high demand, we trained for three rounds of 200 episodes. At the start of rounds two and three, we reinitialized the student and reset the optimizer while retaining the teacher and replay buffer. This variant trained for 600 episodes in total, versus 200 for each comparison method.
 
-Self-iteration increased mean waiting or travel time in seven of twelve comparisons with the CV-only DQN. For example, at medium demand and 10\% penetration, mean travel time rose from 87.2 to 94.6\,s. Two of the 24 comparisons yielded unadjusted $P<0.05$. Both favored self-iteration on waiting time at high demand, one against the CV-only DQN at 30\% ($P=0.039$) and one against the asymmetric DQN at 50\% ($P=0.044$). The smallest adjusted values were 0.938 for Welch tests and 0.553 for paired tests.
+Self-iteration increased mean waiting or travel time in seven of twelve comparisons with the CV-only DQN. For example, at medium demand and 10\% penetration, mean travel time rose from 87.2 to 94.6\,s. Two of the 24 Welch tests yielded unadjusted $P<0.05$. Both favored self-iteration on waiting time at high demand, one against the CV-only DQN at 30\% ($P=0.039$) and one against the asymmetric DQN at 50\% ($P=0.044$). The smallest adjusted values were 0.938 for Welch tests and 0.553 for paired tests.
 
-\section{Discussion and Conclusion}
+\section{Discussion and Conclusion}\label{sec:discussion}
 \textbf{What can a student infer?} For a fixed group of $N$ independently marked vehicles, the expected CV count is $pN$. Even a rescaled count cannot reveal how vehicles are distributed between directions when no CV is present. The teacher can distinguish two such states while the student must assign the same action values to both if its remaining features agree. This ambiguity may limit the benefits of distillation. We did not measure how often it changes the preferred action.
 
-\textbf{Training diagnostics.} In a separate check at medium demand and 10\% penetration, we varied the DQN learning rate over $0.0005$, $0.001$, and $0.002$ with three seeds per setting. At the middle rate, CV-only and asymmetric DQN averaged 15.53 and 13.35\,s of waiting. At the largest rate, both SDs exceeded 5\,s. These small samples show sensitivity to the learning rate. The repository includes per-episode returns, losses, and action entropies. DQN entropy follows the exploration schedule, so it cannot establish convergence.
+\textbf{Training diagnostics.} At medium demand and 10\% penetration, we tested three DQN learning rates with three seeds each. At 0.001, CV-only and asymmetric DQN averaged 15.53 and 13.35\,s of waiting. At 0.002, both SDs exceeded 5\,s. Returns improved, but the DQN action entropy follows the exploration schedule and cannot establish convergence (Figure~\ref{fig:diag}).
 
-\textbf{Limitations.} The original runs used one setting per method at a single two-phase junction. The student learns solely from its teacher. We did not tune a mixture of TD and distillation losses. With ten DQN seeds, a nonsignificant result does not establish equivalence. Future work should measure delay from scheduled departure and let all trips finish to capture both pre-entry and unfinished travel time.
+\textbf{Sensitivity to rounding.} Across 120 Max-Pressure tests, float32 sums favored EW in 145 of 8,070 unforced ties in vehicle counts. Using integer counts changed at least one metric in 45 tests. At high demand with full observation, mean travel time rose from 118.7 to 120.5\,s and throughput fell from 865.2 to 861.2. Both versions still completed more trips in less mean travel time than DQN-full.
+
+\textbf{Limitations.} The original runs used one setting per method at a single two-phase junction. The student learns solely from its teacher. We did not tune a mixture of TD and distillation losses. A separate junction check flagged two collisions in the 33 illustrative replays, both with asymmetric DQN at medium demand. Our measures assess traffic flow only. With ten DQN seeds, a nonsignificant result does not establish equivalence. Future work should measure delay from scheduled departure and let all trips finish to capture both pre-entry and unfinished travel time.
 
 \textbf{Conclusion.} At this intersection, observing a larger fraction of vehicles reduced mean waiting time for the CV-only DQN at all three demand levels. A teacher with full observations gave no consistent improvement in final performance. At high demand, Max-Pressure recorded more waiting time but completed more trips with lower mean travel time than any DQN in Tables~\ref{tab:travel} and~\ref{tab:notins}. Reporting entry counts alongside these metrics makes this trade-off visible.
 
-\textbf{Reproducibility.} The \href{https://github.com/pyyyy04/ELEN6885-final-project}{project repository} provides the simulator, run records, and scripts for the tables, figures, and 42 comparisons. We checked all run averages against the ten test episodes per run. The \hyperref[app:hp]{supplement} gives the training settings and evaluation seeds. Using full precision for Holm correction changed the two smallest adjusted $P$-values from 0.432 to 0.423, leaving the conclusion unchanged.
+\textbf{Reproducibility.} The \href{https://github.com/pyyyy04/ELEN6885-final-project}{project repository} includes the simulator, run records and scripts for the tables, figures and 42 comparisons. The archive reproduces the reported numbers. Retraining can give different results even with fixed seeds. Appendix~\ref{app:hp} lists the settings and evaluation seeds.
 
 % Keep the paper's two-column layout. Each section starts at the top of its column.
 \clearpage
@@ -255,7 +257,7 @@ Self-iteration increased mean waiting or travel time in seven of twelve comparis
 All three authors wrote and revised the report.
 
 \section*{AI Usage Statement}
-Claude and Codex assisted with coding.
+Claude and Codex assisted with coding, visualization, diagnostic experiments, manuscript editing, and reproducibility checks.
 
 \pdfbookmark[1]{Project Links}{projectlinks}
 \section*{Project Links}
