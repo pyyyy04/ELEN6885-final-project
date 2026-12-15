@@ -1,7 +1,7 @@
 # How Much Traffic Must a Signal Controller Observe?
 
 **Connected-Vehicle Penetration and Asymmetric Training in Deep RL**<br>
-[Nuo Shi](https://github.com/NokSze) · Zhenjie Zhu · Pengyu Lai<br>
+Nuo Shi · Zhenjie Zhu · Pengyu Lai<br>
 Columbia University · ELEN E6885 Introduction to Reinforcement Learning · Fall 2026
 
 [**Project report**](paper_source/main_inl.pdf) · [Reproduction guide](cvtsc-signal-control/README.md) · [LaTeX source](paper_source/) · [Replay data](docs/README.md)
