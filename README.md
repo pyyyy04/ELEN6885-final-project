@@ -4,9 +4,15 @@
 
 Nuo Shi · Zhenjie Zhu · Pengyu Lai
 
+Interactive visualization by Pengyu Lai with [OpenAI Codex](https://github.com/codex)
+
 Columbia University · ELEN E6885 Introduction to Reinforcement Learning · Fall 2026
 
-[Project report with supplementary material](paper_source/main_inl.pdf) · [Reproduction guide](cvtsc-signal-control/README.md) · [LaTeX source](paper_source/)
+**[Launch the interactive demo ↗](https://pyyyy04.github.io/ELEN6885-final-project/)** · [Project report](paper_source/main_inl.pdf) · [Reproduction guide](cvtsc-signal-control/README.md) · [LaTeX source](paper_source/)
+
+[![Synchronized SUMO replay of two controllers responding to the same traffic at a four-way intersection](docs/preview.gif)](https://pyyyy04.github.io/ELEN6885-final-project/)
+
+Choose two controllers, adjust traffic demand and the share of connected vehicles, and scrub through 30 minutes of matched SUMO traffic. The replay uses new simulations. The results and training charts use the archived experiments from the paper. [Data sources and replay instructions](docs/README.md)
 
 ## Research questions
 
@@ -46,7 +52,3 @@ The [training diagnostics](cvtsc-signal-control/figs/training_diagnostics.pdf) s
 Run `bash build_report.sh` from the project root with Tectonic installed. The script copies the five table bodies and two figures from `cvtsc-signal-control/figs/` into a temporary build directory and builds one combined PDF at `paper_source/main_inl.pdf`. The first build may need internet access to obtain TeX packages.
 
 The [paper_source](paper_source/) directory is also self-contained for LaTeX editing. Compile `main_inl.tex` to build the entire report. Pages 1–5 contain the main text. Page 6 combines references and individual contributions. Page 7 contains the training settings, evaluation protocol and Tables S1 and S2.
-
-## Project history
-
-The team’s [original project repository](https://github.com/ZhenjieZhu/ELEN6885-final-project) supplies the simulation, training code, initial manuscript and experimental records. This revision adds independent checks of the archived results, full-precision Holm corrections, paired comparisons and a revised learning-curve figure. The additional diagnostics are kept separate from the original results.
