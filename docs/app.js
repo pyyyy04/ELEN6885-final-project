@@ -1,4 +1,4 @@
-import { streetLayer, drawFrame } from './scene.js';
+import { streetLayer, drawFrame, phaseAt } from './scene.js?v=2';
 import { mountAnalysis } from './analysis.js';
 
 const $ = id => document.getElementById(id);
@@ -99,10 +99,13 @@ function options(){
   for(const id of ['pen','demand'])for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.key===String(state[id])));
   $('rate').textContent=({low:250,med:400,high:475})[state.demand]+t(' veh/h',' 辆/小时');
   const part=visOnly(state.a)||visOnly(state.b);
-  $('source').textContent=t('Test seed 1004  ·  ','测试种子 1004  ·  ')+(part?
-    t('CV policies observe connected vehicles only.','部分观测策略只看到联网车辆。'):
-    t('CV share changes vehicle colors only for this pair.','当前两种控制器都不受联网率影响，比例只改变车辆标色。'));
-  if(part&&state.pen===100)$('source').textContent=t('100% CV is an extra replay scenario outside the paper’s CV sweep.','100% 联网率为额外回放场景，不属于原论文的联网率实验。');
+  const dqn=[state.a,state.b].some(m=>m.startsWith('dqn_'));
+  const sample=t('Single replay · traffic seed 1004','单次回放 · 车流种子 1004')+
+    (dqn?t(' · retrained DQN seed 0',' · DQN 重训种子 0'):'');
+  const hint=!part?t('CV share only changes colors here.','当前联网率仅影响标色。'):
+    state.pen===100?t('Extra 100% CV scenario outside the paper.','100% 联网率为论文外的补充场景。'):
+    t('CV policies see connected vehicles only.','部分观测策略只看到联网车。');
+  $('source').textContent=sample+'  ·  '+hint;
 }
 async function refresh(){
   const ticket=++version;
@@ -159,8 +162,9 @@ function paint(){
     drawFrame(p.context,layer,run,time,state.pen,spans[zoom]);
     if(drawn===n)return;
     p.stat.forEach((el,k)=>{const v=k<2?(f[6]?f[k+1].toFixed(1):'–'):String(f[k+1]);if(el.textContent!==v)el.textContent=v});
+    const phase=phaseAt(run,time);
     p.light.forEach((el,d)=>{
-      const active=d===Math.floor(f[0]/2),status=active?(f[0]%2?1:2):0;
+      const active=d===Math.floor(phase/2),status=active?(phase%2?1:2):0;
       el.style.setProperty('--light',['#ff6778','#f3bf54','#52e1a0'][status]);
       const label=(zh?['红灯','黄灯','绿灯']:['Red','Yellow','Green'])[status];el.parentElement.title=label;el.setAttribute('aria-label',label);el.setAttribute('role','img');
     });
@@ -213,12 +217,13 @@ new ResizeObserver(resize).observe($('pair'));
 function explain(type){
   const body=[];
   if(type==='all'){
-    body.push(t('<b>One matched scenario.</b> Both panels replay fresh SUMO runs with identical arrival schedules and turns (traffic seed 1004). The maps show the centre of a 600 m network. Positions are interpolated between one-second samples. The scenery is illustrative.','<b>同一组交通条件。</b> 两侧均来自重新运行的 SUMO，车辆到达时间和转向相同（测试种子 1004）。画面展示 600 米路网的中心区域，车辆位置按每秒采样插值，建筑为示意。'));
+    body.push(t('<b>One matched scenario.</b> Both panels use the same scheduled arrivals and turns. We chose seed 1004 to illustrate how shorter waits can coincide with longer trips under high demand. The maps show the centre of a 600 m network. Positions are interpolated between one-second SUMO samples.','<b>同一组交通条件。</b> 两侧车辆计划到达的时间和转向相同。选取种子 1004 是为了展示高需求下等待缩短、行程却变长的现象。画面展示 600 米路网的中心区域，车辆位置由每秒一次的 SUMO 记录插值得到。'));
+    body.push(t('<b>Simulation limits.</b> An extra SUMO junction check flagged two collisions with Asymmetric DQN at medium demand, at 25:53 with 10% CVs and 10:21 with 30% CVs. We kept the original trajectories. The study measures traffic flow and delay, and does not evaluate safety.','<b>仿真局限。</b> 额外开启 SUMO 路口检测后，中等需求的非对称 DQN 回放出现两次碰撞警告，联网率 10% 时在 25:53，30% 时在 10:21。原始轨迹均保留。本研究评估通行效率和延误，未评估交通安全。'));
     body.push(t('<b>Reading the counters.</b> Wait and travel are cumulative averages over vehicles that entered, including ongoing trips. Completed counts finished trips. Stopped counts halted vehicles across all four approaches. Pending counts vehicles due to enter but still outside. Neither time measure includes pre-entry delay.','<b>读懂指标。</b> 等待和行程是所有入网车辆的累计平均，含尚未完成的行程。已通过指已完成的行程数，排队中指四条进口车道上的停驶车辆数，待入网指已到发车时间但仍在网外的车辆。两种时间指标均不计入网前的延误。'));
     body.push(t('<b>Timeline.</b> The two lines track stopped vehicles for A and B. The replay opens at 27:30 to show heavy cross traffic. Restart to see the first arrivals. The first ten minutes favor north–south traffic, the next ten are balanced, and the last ten favor east–west. Demand is the hourly rate per approach.','<b>时间轴。</b> 双色折线表示 A 和 B 的排队车辆数。回放从 27:30 打开，点重置可回到第一秒。前十分钟南北向流量较大，中间十分钟平衡，最后十分钟东西向较大。需求值为每条进口车道的平均小时流量。'));
     body.push(t('<b>Replay vs. results.</b> The DQNs were retrained for 200 episodes with seed 0. Replay stops at 1,800 s. The paper averages multiple runs and finishes the final signal decision. Use Results for the original measurements.','<b>回放与论文。</b> DQN 使用训练种子 0 重新训练 200 回合。回放截至 1,800 秒。论文在最后一个信号决策完成后结束，汇总多次实验。要查看原始数据，请打开实验结果。'));
   }
-  body.push(t('<b>Connected vehicles (CVs).</b> Mint vehicles transmit their state. Changing the share affects decisions for CV-only and asymmetric DQN. Full DQN and Max-Pressure see every car. Fixed-time alternates green lights every 30 seconds regardless of traffic.','<b>联网车辆。</b> 薄荷绿色车辆会传递状态。改变比例会影响仅联网车 DQN 和非对称 DQN 的决策。全观测 DQN 和 Max-Pressure 都能看到所有车辆。定时策略在绿灯满 30 秒时切换方向。'));
+  body.push(t('<b>Connected vehicles (CVs).</b> Mint vehicles transmit their state. Changing the share affects decisions for CV-only and asymmetric DQN. Full DQN and Max-Pressure see every car. Fixed-time uses 30 seconds of green followed by 3 seconds of yellow.','<b>联网车辆。</b> 薄荷绿色车辆会传递状态。改变比例会影响仅联网车 DQN 和非对称 DQN 的决策。全观测 DQN 和 Max-Pressure 都能看到所有车辆。定时策略每轮绿灯 30 秒，随后黄灯 3 秒。'));
   body.push(t('Asymmetric DQN uses a fully informed teacher during training. At deployment its student sees only CVs. At 100% all cars transmit, an additional condition beyond the paper’s CV comparisons.','非对称 DQN 在训练时使用全观测教师，部署时学生只能看到联网车辆。100% 联网率为论文原始对比之外的附加场景。'));
   $('method').querySelector('h2').textContent=type==='all'?t('About this replay','回放说明'):t('Connected vehicles','联网车辆');
   $('explanation').innerHTML=body.map(s=>'<p>'+s+'</p>').join('')+'<a href="'+repo+'/tree/main/docs" target="_blank" rel="noopener">'+t('Replay data and code ↗','回放数据和代码 ↗')+'</a>';

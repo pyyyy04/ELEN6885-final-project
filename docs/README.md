@@ -22,6 +22,14 @@ The replay uses traffic seed 1004 throughout. The DQNs were trained for 200 epis
 
 The canvas shows the central portion of the intersection. Vehicle positions and signal phases come from SUMO at one-second intervals. Positions are interpolated for playback. Buildings, landscaping, vehicle styling and lights are illustrative. Counts cover the entire road network. Wait and travel average over vehicles that have entered, with ongoing trips counted up to the current instant. Neither metric includes delays before entry. Stopped counts halted vehicles on the four approaching lanes. Pending counts due vehicles still waiting to enter. Replay ends at exactly 1,800 seconds, while the evaluator finishes the last decision and can run a few seconds longer.
 
+## Interpreting the replay
+
+We chose seed 1004 to illustrate a high-demand case in which Full DQN reduces recorded waiting time but increases travel time relative to Max-Pressure. The GIF shows one such run. Both controllers observe every vehicle. The 30% CV share determines which vehicles are highlighted in mint. Use Results to compare the averages across seeds.
+
+The signal shown during the interval from second n to n + 1 comes from the end of that SUMO step. Counters show the last completed second. Interpolation can make vehicles appear to overlap between samples.
+
+An additional check of all 33 replays with SUMO options `--collision.check-junctions true --collision.action warn` flagged two junction collisions. Both occurred under medium demand with Asymmetric DQN, at 25:53 for 10% CVs (v671 and v669) and at 10:21 for 30% CVs (v227 and v226). The warning-only check preserved the original trajectories and metrics. The default GIF pair had no such warnings. This check covers the replay runs only. The study evaluates traffic flow and delay and makes no safety claim.
+
 ## Run locally
 
 From the repository root, start a static web server and open [localhost](http://127.0.0.1:8000/). Use a modern browser with gzip DecompressionStream support. Viewing requires no SUMO installation or third-party web services.

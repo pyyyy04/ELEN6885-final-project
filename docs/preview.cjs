@@ -31,13 +31,13 @@ function phase(x,axis,state){
   dot(x,28,9,color+'25');dot(x,28,5,color);
   text(x+14,28,axis,15,600,'#dce6f0');
 }
-function header(panel,f) {
+function header(panel,signal) {
   rect(0,0,w,top,navy);
   rect(17,14,28,28,panel.accent,7);
   text(31,28,panel.letter,17,700,'#0b1723','center');
   text(58,27,panel.name,21,700);
-  phase(w-148,'N–S',f[0]===0?2:f[0]===1?1:0);
-  phase(w-70,'E–W',f[0]===2?2:f[0]===3?1:0);
+  phase(w-148,'N–S',signal===0?2:signal===1?1:0);
+  phase(w-70,'E–W',signal===2?2:signal===3?1:0);
 }
 function stats(panel,f) {
   const y=top+h;
@@ -59,11 +59,11 @@ function timeTag(t){
   text(x-99,y+16,clock,15,700,'#eff7ff','center','Menlo');
   rect(x-65,y+8,1,16,'#465061');
   text(x-52,y+16,'High demand',14,500,'#e2eaf4');
-  dot(x+55,y+16,4,'#46ead4');
-  text(x+65,y+16,'30% CV',14,500,'#b1fff0');
+  rect(x+44,y+8,1,16,'#465061');
+  text(x+89,y+16,'Seed '+panels[0].run.seed,14,500,'#b1fff0','center');
 }
 (async()=>{
-  const {drawFrame,streetLayer}=await import(pathToFileURL(path.join(docs,'scene.js')).href);
+  const {drawFrame,streetLayer,phaseAt}=await import(pathToFileURL(path.join(docs,'scene.js')).href);
   const layer=streetLayer(createCanvas(w,h),span);
   for(const p of panels){
     p.run=JSON.parse(gunzipSync(fs.readFileSync(path.join(docs,'high_'+p.method+'_100.bin'))));
@@ -74,7 +74,7 @@ function timeTag(t){
     for(let i=0;i<panels.length;i++){
       const p=panels[i], f=p.run.frames[Math.floor(t)];
       c.save();c.translate(i*(w+GAP),0);
-      header(p,f);
+      header(p,phaseAt(p.run,t));
       drawFrame(ctx,layer,p.run,t,pen,span);c.drawImage(map,0,top);
       stats(p,f);
       c.restore();

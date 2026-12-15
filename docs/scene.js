@@ -177,6 +177,13 @@ function vehicle(c,p,connected,id,braking) {
   if(connected){rect(-.37,-.24,.74,.77,'#c4fff7',.27);}
 }
 
+// SUMO records the phase after the step. Movement from n to n+1 was
+// governed by the signal in sample n+1. Counters stay at sample n.
+export function phaseAt(run,t) {
+  const i=Math.min(run.frames.length-1,Math.floor(t)+1);
+  return run.frames[i][0];
+}
+
 export function drawFrame(c,layer,run,t,pen,span) {
   const w=layer.width,h=layer.height,s=w/span;
   c.drawImage(layer,0,0);
@@ -200,9 +207,9 @@ export function drawFrame(c,layer,run,t,pen,span) {
     c.restore();
   }
   // Each head sits on the right-hand verge of the incoming approach.
-  const factor=Math.min(3.3,Math.max(1,span/100));
+  const factor=Math.min(3.3,Math.max(1,span/100)),phase=phaseAt(run,t);
   for(let k=0;k<4;k++) {
-    const state=(f[0]>>1)===k%2?f[0]%2?1:2:0;
+    const state=(phase>>1)===k%2?phase%2?1:2:0;
     const col=['#ff5667','#ffd357','#36f6ab'][state];
     c.save();c.translate(6.56,6.36);c.scale(factor,factor);
     glow(0,0,4.13,col+'42');rect(-2.47,-1.01,4.94,2.02,'#718497',.57);rect(-2.33,-.88,4.66,1.76,'#09121f',.47);
