@@ -1,8 +1,15 @@
 # Traffic signal control with connected vehicles
 
-This folder contains the SUMO environment, controllers, training scripts, saved results and report analysis for ELEN E6885. The simulation and training code and the underlying run data come from the team's [original project repository](https://github.com/ZhenjieZhu/ELEN6885-final-project/tree/main/cvtsc-signal-control). This release adds reproducible table checks, full-precision significance tests, paired comparisons and a revised learning-curve plot.
+This repository includes the SUMO network, controllers, training scripts, run records and analysis code for ELEN E6885. Use the bundled data to reproduce the published results. To run new experiments, follow [Train the controllers](#train-the-controllers-or-reanalyze-individual-json-records) in a separate checkout. Retraining can produce different values.
 
-Run commands from `cvtsc-signal-control/`. Use Python 3.12 for the pinned simulation and analysis environment. The offline checks also work with Python 3.10 and 3.11. The shell commands use Bash.
+## Start from a clean checkout
+
+```bash
+git clone https://github.com/pyyyy04/ELEN6885-final-project.git
+cd ELEN6885-final-project/cvtsc-signal-control
+```
+
+Run the commands below from this directory. The offline checks need only Python 3.10–3.12. Use Python 3.12 and Bash for the full simulation and analysis environment.
 
 ## Verify every table and statistical comparison
 
@@ -81,6 +88,17 @@ python verify_tables.py
 ```
 
 For the exploratory 550 setting, use the saved records in `results_oversat550/`. In those records `high` refers to the earlier demand profile. Keep this group separate when reproducing the main analysis.
+
+## Rebuild the report and interactive results
+
+After regenerating the figures and tables, run these commands from `cvtsc-signal-control/`. The first command refreshes the data for the Results and Training views. The second builds the [seven-page report](../paper_source/main_inl.pdf) with Tectonic. The first build may need internet access for TeX packages.
+
+```bash
+python3 ../docs/export_results.py
+bash ../build_report.sh
+```
+
+The [viewer guide](../docs/README.md) covers local playback, regenerating the 33 SUMO replays and rebuilding the animated preview. The replays illustrate one matched traffic scenario. The report and results charts summarize archived runs.
 
 ## Independent training diagnostics
 
