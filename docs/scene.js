@@ -187,7 +187,9 @@ export function phaseAt(run,t) {
 export function drawFrame(c,layer,run,t,pen,span) {
   const w=layer.width,h=layer.height,s=w/span;
   c.drawImage(layer,0,0);
-  const n=Math.min(1800,Math.floor(t)),u=t-n, f=run.frames[n],a=f[7],b=run.frames[Math.min(n+1,1800)][7];
+  // At the end, draw the last interval at u=1 so brake lights use actual displacement.
+  const n=Math.min(run.frames.length-2,Math.floor(t)),u=t-n;
+  const a=run.frames[n][7],b=run.frames[n+1][7];
   const p=paint(c), {glow,circle,rect}=p;
   const next=new Map();for(let j=0;j<b.length;j+=4)next.set(b[j],j);
   c.save();c.translate(w*.5,h*.5);c.scale(s,s);

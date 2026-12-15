@@ -6,12 +6,17 @@ const play = '<svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"
 const fmt = v => v.toFixed(1);
 const difference = v => (v > 0 ? '+' : '') + v.toFixed(2).replace('-', '−');
 const rates = [10, 30, 50];
+// Language changes remount the same view. Keep its controls independent of the other view.
+const selections = {
+  results: { demand: 'med', pen: '10', metric: 'wait' },
+  training: { demand: 'med', pen: '10', index: 1, sd: true }
+};
 
 export function mountAnalysis(root, data, page, zh, transition) {
   root.classList.add('analysis');
   const t = (en, cn) => zh ? cn : en;
   const training = page === 'training';
-  const state = { demand: 'med', pen: '10', metric: 'wait', index: 1, sd: true };
+  const state = selections[page];
   const methods = {
     dqn_full: t('Full DQN', '全观测 DQN'), dqn_cv: t('CV-only DQN', '仅 CV 的 DQN'),
     dqn_asym: t('Asymmetric DQN', '非对称 DQN'), fixed: t('Fixed-time', '定时控制'),
@@ -163,7 +168,7 @@ export function mountAnalysis(root, data, page, zh, transition) {
         <section class="an-panel">
           <h2>${t('Early training','训练初期')}</h2>
           <p>${t('Mean waits were longer for the asymmetric DQN than for the CV-only DQN at episode 20, then shorter at the next four checkpoints. The gap narrowed by episode 200. We did not test learning speed statistically.', '与仅使用 CV 的 DQN 相比，非对称 DQN 在第 20 回合的平均等待时间更长，接下来四个检查点更短。到第 200 回合，差距已缩小。未对学习速度做显著性检验。')}</p>
-          ${replay('dqn_cv','dqn_asym',t('Replay final policies','回放最终策略'))}
+          ${replay('dqn_cv','dqn_asym',t('Replay retrained DQNs (seed 0)','回放重训的 DQN（种子 0）'))}
         </section>
       </aside>
     </div>`;
